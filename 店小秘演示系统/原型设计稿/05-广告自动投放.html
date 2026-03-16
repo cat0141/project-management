@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广告自动投放 - 店小秘</title>
+    <style>
+        /* ========== 全局样式 ========== */
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ========== Header ========== */
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .header-left { display: flex; align-items: center; gap: var(--spacing-md); }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; }
+        .breadcrumb { margin-left: var(--spacing-md); color: var(--text-light); font-size: 14px; }
+        .breadcrumb a { color: var(--primary-color); text-decoration: none; }
+
+        /* ========== Main Content ========== */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+
+        /* ========== Page Header ========== */
+        .page-header {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .page-header h1 { font-size: 28px; font-weight: 700; margin-bottom: var(--spacing-sm); }
+        .page-header p { font-size: 16px; color: var(--text-secondary); }
+
+        /* ========== Data Overview ========== */
+        .data-overview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+        .overview-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+        }
+        .card-label { font-size: 14px; color: var(--text-secondary); margin-bottom: var(--spacing-xs); }
+        .card-value { font-size: 32px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--spacing-xs); }
+        .card-trend { font-size: 14px; font-weight: 600; }
+        .card-trend.up { color: var(--success-color); }
+        .card-trend.down { color: var(--error-color); }
+        .card-trend.stable { color: var(--text-light); }
+
+        /* ========== Ad Plans ========== */
+        .ad-plans {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .ad-plans h3 { font-size: 18px; font-weight: 600; margin-bottom: var(--spacing-lg); }
+        .plans-table { width: 100%; border-collapse: collapse; }
+        .plans-table th {
+            background: #fafafa;
+            padding: var(--spacing-md);
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .plans-table td {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .plans-table tr:hover { background: #fafafa; }
+        .roi-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .roi-badge.good { background: #e8f5e9; color: var(--success-color); }
+        .roi-badge.normal { background: #fff3e0; color: var(--warning-color); }
+        .roi-badge.bad { background: #ffebee; color: var(--error-color); }
+        .switch {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .switch.on { background: var(--success-color); color: white; }
+        .switch.off { background: var(--text-light); color: white; }
+        .btn {
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-secondary { background: var(--bg-color); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--border-color); }
+
+        /* ========== AI Recommendations ========== */
+        .ai-recommendations {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            color: white;
+            margin-bottom: var(--spacing-lg);
+        }
+        .ai-recommendations h3 { font-size: 18px; font-weight: 600; margin-bottom: var(--spacing-md); }
+        .recommendation-list { display: flex; flex-direction: column; gap: var(--spacing-md); }
+        .recommendation-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+        }
+        .recommendation-item h4 { font-size: 16px; margin-bottom: var(--spacing-xs); }
+        .recommendation-item p { font-size: 14px; opacity: 0.9; }
+
+        /* ========== Modal ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            max-width: 500px;
+            width: 90%;
+            animation: modalSlideIn 0.3s ease;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        .modal-header h2 { font-size: 20px; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; }
+        .modal-body { margin-bottom: var(--spacing-lg); }
+        .form-group { margin-bottom: var(--spacing-md); }
+        .form-group label { display: block; margin-bottom: var(--spacing-xs); font-weight: 600; color: var(--text-primary); }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            background: var(--card-bg);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .team-info h4 { font-size: 16px; font-weight: 600; margin-bottom: var(--spacing-xs); }
+        .team-info p { font-size: 14px; color: var(--text-secondary); margin-bottom: 2px; }
+        .copyright { text-align: right; }
+        .copyright p { font-size: 14px; color: var(--text-light); }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .data-overview { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="navigateTo('index.html')">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+            <span class="breadcrumb"><a href="index.html">首页</a> / 广告投放</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <h1>📊 广告自动投放</h1>
+            <p>ROI 监控、自动出价、关键词优化、智能投放建议</p>
+        </section>
+
+        <!-- Data Overview -->
+        <section class="data-overview">
+            <div class="overview-card">
+                <div class="card-label">今日消耗</div>
+                <div class="card-value">¥256.80</div>
+                <div class="card-trend up">↑ 较昨日 +12%</div>
+            </div>
+            <div class="overview-card">
+                <div class="card-label">今日点击</div>
+                <div class="card-value">128</div>
+                <div class="card-trend up">↑ 较昨日 +8%</div>
+            </div>
+            <div class="overview-card">
+                <div class="card-label">今日 ROI</div>
+                <div class="card-value">3.2</div>
+                <div class="card-trend stable">→ 较昨日 0%</div>
+            </div>
+        </section>
+
+        <!-- AI Recommendations -->
+        <section class="ai-recommendations">
+            <h3>💡 AI 智能建议</h3>
+            <div class="recommendation-list">
+                <div class="recommendation-item">
+                    <h4>📈 优化出价建议</h4>
+                    <p>直通车 - 连衣裙 当前出价¥1.8/点击，建议降至¥1.6/点击，预计 ROI 可提升至 3.5</p>
+                </div>
+                <div class="recommendation-item">
+                    <h4>🎯 新增关键词推荐</h4>
+                    <p>发现 10 个高转化关键词："白色连衣裙 夏季"、"修身连衣裙"等，建议添加</p>
+                </div>
+                <div class="recommendation-item">
+                    <h4>⏰ 投放时段优化</h4>
+                    <p>数据显示 20:00-22:00 转化率最高，建议增加此时段预算</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ad Plans -->
+        <section class="ad-plans">
+            <h3>广告计划</h3>
+            <table class="plans-table">
+                <thead>
+                    <tr>
+                        <th>计划名称</th>
+                        <th>日预算</th>
+                        <th>已消耗</th>
+                        <th>ROI</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>直通车 - 连衣裙</td>
+                        <td>¥500</td>
+                        <td>¥256.80</td>
+                        <td><span class="roi-badge good">3.2 ⭐⭐⭐⭐⭐</span></td>
+                        <td><span class="switch on">启用</span></td>
+                        <td><button class="btn btn-primary" onclick="showAutoBidSettings()">自动调价</button></td>
+                    </tr>
+                    <tr>
+                        <td>直通车 - T 恤</td>
+                        <td>¥300</td>
+                        <td>¥180.00</td>
+                        <td><span class="roi-badge normal">2.5 ⭐⭐⭐</span></td>
+                        <td><span class="switch on">启用</span></td>
+                        <td><button class="btn btn-primary" onclick="showAutoBidSettings()">自动调价</button></td>
+                    </tr>
+                    <tr>
+                        <td>引力魔方 - 新品</td>
+                        <td>¥200</td>
+                        <td>¥50.00</td>
+                        <td><span class="roi-badge bad">1.2 ⭐</span></td>
+                        <td><span class="switch off">暂停</span></td>
+                        <td><button class="btn btn-secondary">编辑</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Auto Bid Modal -->
+    <div class="modal" id="autoBidModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 自动调价设置</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>目标 ROI</label>
+                    <input type="number" value="3.0" step="0.1" min="1" max="10">
+                </div>
+                <div class="form-group">
+                    <label>调价策略</label>
+                    <select>
+                        <option value="conservative">保守 - 稳定为主</option>
+                        <option value="balanced" selected>平衡 - 推荐</option>
+                        <option value="aggressive">激进 - 追求流量</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>出价范围（元/点击）</label>
+                    <div style="display: flex; gap: var(--spacing-sm); align-items: center;">
+                        <input type="number" value="1.0" min="0.1" step="0.1" style="flex: 1;">
+                        <span>至</span>
+                        <input type="number" value="5.0" min="0.1" step="0.1" style="flex: 1;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: var(--spacing-xs);">
+                        <input type="checkbox" checked style="width: auto;">
+                        启用自动调价
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveAutoBidSettings()">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="team-info">
+                <h4>十角兽科技</h4>
+                <p>联系人：大王 | 邮箱：demo@shijiaoshou.com</p>
+                <p>地址：南京市</p>
+            </div>
+            <div class="copyright">
+                <p>© 2026 店小秘。All rights reserved.</p>
+                <p>淘宝 AI 大赛参赛作品</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function showAutoBidSettings() {
+            document.getElementById('autoBidModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('autoBidModal').style.display = 'none';
+        }
+
+        function saveAutoBidSettings() {
+            alert('✅ 设置已保存！\n\nAI 将开始自动调价，目标 ROI: 3.0\n策略：平衡\n出价范围：¥1.0 - ¥5.0/点击');
+            closeModal();
+        }
+
+        function navigateTo(page) {
+            alert('🎯 原型演示\n\n即将跳转到：' + page);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

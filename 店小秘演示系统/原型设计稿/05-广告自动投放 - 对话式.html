@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广告自动投放 - 店小秘（对话式）</title>
+    <style>
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --info-color: #1890ff;
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; }
+        .breadcrumb { margin-left: 12px; color: var(--text-secondary); font-size: 14px; }
+        .breadcrumb a { color: var(--primary-color); text-decoration: none; }
+
+        .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+        .chat-panel {
+            width: 400px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .chat-header h2 { font-size: 18px; color: var(--text-primary); }
+        .chat-header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .message { display: flex; gap: 12px; max-width: 90%; }
+        .message.ai { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .avatar.ai { background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); }
+        .avatar.user { background: linear-gradient(135deg, #667eea, #764ba2); }
+        
+        .message-content {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .message.ai .message-content { background: #fff3e0; border-bottom-left-radius: 4px; }
+        .message.user .message-content { background: var(--primary-color); color: white; border-bottom-right-radius: 4px; }
+
+        .chat-input-area {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        .input-box { display: flex; gap: 8px; }
+        .input-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-box input:focus { border-color: var(--primary-color); }
+        .input-box button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .business-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+        
+        .ad-sections {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .data-overview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+        }
+        .overview-card {
+            background: var(--bg-color);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+            text-align: center;
+        }
+        .card-label { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+        .card-value { font-size: 28px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+        .card-trend { font-size: 14px; font-weight: 600; }
+        .card-trend.up { color: var(--success-color); }
+        .card-trend.stable { color: var(--text-light); }
+        
+        .ai-recommendations {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            color: white;
+        }
+        .ai-recommendations h3 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+        .recommendation-list { display: flex; flex-direction: column; gap: 12px; }
+        .recommendation-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .recommendation-item h4 { font-size: 16px; margin-bottom: 4px; }
+        .recommendation-item p { font-size: 14px; opacity: 0.9; }
+        
+        .plans-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .plans-table th {
+            background: #fafafa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .plans-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .plans-table tr:hover { background: #fafafa; }
+        .roi-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .roi-badge.good { background: #e8f5e9; color: var(--success-color); }
+        .roi-badge.normal { background: #fff3e0; color: var(--warning-color); }
+        .roi-badge.bad { background: #ffebee; color: var(--error-color); }
+        .switch {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .switch.on { background: var(--success-color); color: white; }
+        .switch.off { background: var(--text-light); color: white; }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-secondary { background: var(--bg-color); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--border-color); }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="navigateTo('01-首页功能导航 - 对话式.html')">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+            <span class="breadcrumb">
+                <a href="01-首页功能导航 - 对话式.html">首页</a> / 广告投放
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Chat Panel -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h2>💬 店小秘 AI 助手</h2>
+                <p>广告自动投放</p>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="message-content">
+                        大王好！我来帮您管理广告投放～
+                        <br><br>
+                        我可以帮您：
+                        <br>• <strong>新建广告计划</strong>："新建一个直通车计划，日预算 500 元"
+                        <br>• <strong>调整出价</strong>："直通车出价调低一点"
+                        <br>• <strong>查看效果</strong>："看看广告效果怎么样"
+                        <br>• <strong>优化建议</strong>："广告效果不好，怎么优化？"
+                        <br><br>
+                        请告诉我您的需求～
+                    </div>
+                </div>
+                
+                <div class="message user">
+                    <div class="avatar user">👤</div>
+                    <div class="message-content">看看广告效果怎么样</div>
+                </div>
+                
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="message-content">
+                        📊 <strong>广告效果报表（近 7 天）</strong>
+                        <br><br>
+                        总消耗：¥3528
+                        <br>总点击：1960 次
+                        <br>总成交：140 单
+                        <br><strong>综合 ROI：7.9</strong> ⭐⭐⭐⭐⭐
+                        <br><br>
+                        效果优秀！要继续投放吗？
+                        <br><br>
+                        💡 <strong>AI 建议</strong>：
+                        <br>直通车 - 连衣裙 当前出价¥1.8/点击，建议降至¥1.6/点击，预计 ROI 可提升至 3.5
+                        <br><br>
+                        <button class="btn btn-primary" onclick="confirmOptimization()">✅ 采纳建议</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-box">
+                    <input type="text" id="userInput" placeholder="输入您的需求..." onkeypress="if(event.keyCode===13) sendMessage()">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Panel -->
+        <div class="business-panel">
+            <div class="ad-sections">
+                <!-- Data Overview -->
+                <div class="section-card">
+                    <div class="data-overview">
+                        <div class="overview-card">
+                            <div class="card-label">今日消耗</div>
+                            <div class="card-value">¥256.80</div>
+                            <div class="card-trend up">↑ 较昨日 +12%</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="card-label">今日点击</div>
+                            <div class="card-value">128</div>
+                            <div class="card-trend up">↑ 较昨日 +8%</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="card-label">今日 ROI</div>
+                            <div class="card-value">3.2</div>
+                            <div class="card-trend stable">→ 较昨日 0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Recommendations -->
+                <div class="section-card ai-recommendations">
+                    <h3>💡 AI 智能建议</h3>
+                    <div class="recommendation-list">
+                        <div class="recommendation-item">
+                            <h4>📈 优化出价建议</h4>
+                            <p>直通车 - 连衣裙 当前出价¥1.8/点击，建议降至¥1.6/点击，预计 ROI 可提升至 3.5</p>
+                        </div>
+                        <div class="recommendation-item">
+                            <h4>🎯 新增关键词推荐</h4>
+                            <p>发现 10 个高转化关键词："白色连衣裙 夏季"、"修身连衣裙"等，建议添加</p>
+                        </div>
+                        <div class="recommendation-item">
+                            <h4>⏰ 投放时段优化</h4>
+                            <p>数据显示 20:00-22:00 转化率最高，建议增加此时段预算</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ad Plans -->
+                <div class="section-card">
+                    <h3 style="margin-bottom: 12px;">广告计划</h3>
+                    <table class="plans-table">
+                        <thead>
+                            <tr>
+                                <th>计划名称</th>
+                                <th>日预算</th>
+                                <th>已消耗</th>
+                                <th>ROI</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>直通车 - 连衣裙</td>
+                                <td>¥500</td>
+                                <td>¥256.80</td>
+                                <td><span class="roi-badge good">3.2 ⭐⭐⭐⭐⭐</span></td>
+                                <td><span class="switch on">启用</span></td>
+                                <td><button class="btn btn-primary" onclick="showAutoBidSettings()">自动调价</button></td>
+                            </tr>
+                            <tr>
+                                <td>直通车 - T 恤</td>
+                                <td>¥300</td>
+                                <td>¥180.00</td>
+                                <td><span class="roi-badge normal">2.5 ⭐⭐⭐</span></td>
+                                <td><span class="switch on">启用</span></td>
+                                <td><button class="btn btn-primary" onclick="showAutoBidSettings()">自动调价</button></td>
+                            </tr>
+                            <tr>
+                                <td>引力魔方 - 新品</td>
+                                <td>¥200</td>
+                                <td>¥50.00</td>
+                                <td><span class="roi-badge bad">1.2 ⭐</span></td>
+                                <td><span class="switch off">暂停</span></td>
+                                <td><button class="btn btn-secondary">编辑</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            input.value = '';
+            setTimeout(() => {
+                addMessage('ai', '好的，正在为您处理...<br><br>请问您需要什么帮助？');
+            }, 1000);
+        }
+
+        function addMessage(type, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="avatar ${type}">${type === 'ai' ? '🤖' : '👤'}</div>
+                <div class="message-content">${text}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showAutoBidSettings() {
+            addMessage('user', '自动调价设置');
+            setTimeout(() => {
+                addMessage('ai', '好的，正在为您打开自动调价设置...<br><br>⚙️ <strong>自动调价设置</strong>：<br>• 目标 ROI：3.0<br>• 调价策略：平衡<br>• 出价范围：¥1.0 - ¥5.0/点击<br><br>确认保存设置吗？<br><br><button class="btn btn-primary" onclick="saveAutoBidSettings()" style="margin-top: 8px;">✅ 保存设置</button>');
+            }, 500);
+        }
+
+        function saveAutoBidSettings() {
+            addMessage('ai', '✅ <strong>设置已保存！</strong><br><br>AI 将开始自动调价，目标 ROI: 3.0<br>策略：平衡<br>出价范围：¥1.0 - ¥5.0/点击<br><br>2 小时后可查看效果。');
+        }
+
+        function confirmOptimization() {
+            addMessage('ai', '✅ <strong>优化建议已采纳！</strong><br><br>直通车 - 连衣裙 出价已调整：<br>¥1.8 → ¥1.6/点击（-11%）<br><br>预计影响：<br>• 点击：-8%<br>• 消耗：-10%<br>• ROI：提升至 3.5<br><br>2 小时后可查看效果。');
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

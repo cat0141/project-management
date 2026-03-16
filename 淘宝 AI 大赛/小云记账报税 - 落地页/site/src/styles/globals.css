@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 全局样式重置和基础样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'PingFang SC', '思源黑体', 'Microsoft YaHei', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 自定义组件样式 */
+@layer components {
+  .btn-primary {
+    @apply bg-gradient-to-r from-primary to-primary-light text-white font-semibold 
+           rounded-pill px-8 py-3.5 text-base shadow-button
+           hover:opacity-90 hover:scale-105 hover:shadow-lg
+           transition-all duration-200 ease-in-out;
+  }
+
+  .btn-secondary {
+    @apply bg-white text-primary font-semibold rounded-pill px-8 py-3.5 text-base
+           border-2 border-primary
+           hover:bg-secondary-light hover:scale-105
+           transition-all duration-200 ease-in-out;
+  }
+
+  .card {
+    @apply bg-white rounded-card shadow-card border border-gray-200
+           p-5 transition-all duration-200
+           hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  .card-lg {
+    @apply bg-white rounded-card-lg shadow-card border border-gray-200
+           p-6 transition-all duration-200
+           hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-bold text-functional-text text-center;
+  }
+
+  .section-subtitle {
+    @apply text-functional-textMuted text-center mt-3 max-w-2xl mx-auto;
+  }
+}
+
+/* 响应式容器 */
+.container {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+/* 渐变背景 */
+.gradient-hero {
+  @apply bg-gradient-to-b from-secondary-light to-white;
+}
+
+.gradient-footer {
+  @apply bg-gradient-to-b from-white to-secondary-light;
+}

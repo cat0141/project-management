@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>营销活动自动报名 - 店小秘</title>
+    <style>
+        /* ========== 继承首页全局样式 ========== */
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --primary-dark: #e65c00;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --info-color: #1890ff;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.16);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ========== Header ========== */
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: var(--spacing-md); }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .breadcrumb { margin-left: var(--spacing-md); color: var(--text-light); font-size: 14px; }
+        .breadcrumb a { color: var(--primary-color); text-decoration: none; }
+
+        /* ========== Main Content ========== */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+
+        /* ========== Page Header ========== */
+        .page-header {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+        .page-header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+        .page-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+        .btn-secondary {
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        /* ========== Activity Cards ========== */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        .activity-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .activity-card:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+        .activity-card.hot { border-left-color: var(--primary-color); }
+        .activity-card.urgent { border-left-color: var(--error-color); }
+        .activity-card.recommended { border-left-color: var(--info-color); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        .activity-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .activity-type {
+            font-size: 12px;
+            background: var(--bg-color);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+        }
+
+        .card-body { margin-bottom: var(--spacing-md); }
+        .activity-time {
+            display: flex;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-sm);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .activity-discount {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+        }
+        .activity-tags {
+            display: flex;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+        .tag {
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .tag.hot { background: #fff3e0; color: var(--primary-color); }
+        .tag.recommend { background: #e3f2fd; color: var(--info-color); }
+        .tag.urgent { background: #ffebee; color: var(--error-color); }
+
+        .activity-requirements {
+            background: var(--bg-color);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+        .activity-requirements strong {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+        .activity-requirements ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .activity-requirements li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .activity-requirements li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status-badge.available {
+            background: #e8f5e9;
+            color: var(--success-color);
+        }
+        .status-badge.signed {
+            background: #e3f2fd;
+            color: var(--info-color);
+        }
+        .status-badge.closed {
+            background: #ffebee;
+            color: var(--error-color);
+        }
+
+        .btn-signup {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-signup:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 106, 0, 0.4);
+        }
+        .btn-signup:disabled {
+            background: var(--text-light);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ========== Modal ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        .modal-close:hover { color: var(--text-primary); }
+
+        .modal-body { margin-bottom: var(--spacing-lg); }
+        .section {
+            margin-bottom: var(--spacing-lg);
+        }
+        .section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-primary);
+        }
+        .section p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .ai-preview {
+            background: #f9f9f9;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+        }
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .preview-item:last-child { border-bottom: none; }
+        .preview-item label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .preview-item span {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .material-list {
+            list-style: none;
+        }
+        .material-list li {
+            padding: var(--spacing-xs) 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .material-ready { color: var(--success-color); }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ========== Success Modal ========== */
+        .success-modal .modal-content {
+            text-align: center;
+            max-width: 400px;
+        }
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: var(--spacing-md);
+        }
+        .success-modal h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+        }
+        .success-modal p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            background: var(--card-bg);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            margin-top: var(--spacing-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .team-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .team-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+        .copyright {
+            text-align: right;
+        }
+        .copyright p {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .page-actions { flex-direction: column; }
+            .activity-time { flex-direction: column; gap: var(--spacing-xs); }
+            .card-footer { flex-direction: column; gap: var(--spacing-md); align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="navigateTo('index.html')">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+            <span class="breadcrumb">
+                <a href="index.html">首页</a> / 营销活动
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <h1>🔥 营销活动自动报名</h1>
+            <p>AI 自动监控活动、智能推荐、一键报名、不错过任何促销机会</p>
+            <div class="page-actions">
+                <button class="btn btn-secondary" onclick="refreshActivities()">🔄 刷新</button>
+                <select class="btn btn-secondary" style="border: none; cursor: pointer;">
+                    <option value="all">全部活动</option>
+                    <option value="urgent">即将截止</option>
+                    <option value="signed">已报名</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Activity List -->
+        <section class="activity-list">
+            <!-- Card 1: 618 大促 -->
+            <div class="activity-card hot">
+                <div class="card-header">
+                    <span class="activity-name">618 年中大促</span>
+                    <span class="activity-type">平台级活动</span>
+                </div>
+                <div class="card-body">
+                    <div class="activity-time">
+                        <span>📅 2026-06-18 至 2026-06-20</span>
+                        <span>⏰ 报名截止：2026-06-10</span>
+                    </div>
+                    <div class="activity-discount">💰 满 300 减 50</div>
+                    <div class="activity-tags">
+                        <span class="tag hot">🔥 热门</span>
+                        <span class="tag recommend">⭐ 推荐</span>
+                    </div>
+                    <div class="activity-requirements">
+                        <strong>参与条件：</strong>
+                        <ul>
+                            <li>店铺评分≥4.8（当前：4.9 ✅）</li>
+                            <li>近 30 天销量≥100 件（当前：256 件 ✅）</li>
+                            <li>支持 7 天无理由退换（已开通 ✅）</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge available">可报名</span>
+                    <button class="btn-signup" onclick="showSignupModal(1)">一键报名</button>
+                </div>
+            </div>
+
+            <!-- Card 2: 聚划算 -->
+            <div class="activity-card urgent">
+                <div class="card-header">
+                    <span class="activity-name">聚划算 - 服饰专场</span>
+                    <span class="activity-type">类目活动</span>
+                </div>
+                <div class="card-body">
+                    <div class="activity-time">
+                        <span>📅 2026-03-20 至 2026-03-22</span>
+                        <span>⏰ 报名截止：2026-03-18</span>
+                    </div>
+                    <div class="activity-discount">💰 5 折起</div>
+                    <div class="activity-tags">
+                        <span class="tag urgent">⚠️ 即将截止</span>
+                    </div>
+                    <div class="activity-requirements">
+                        <strong>参与条件：</strong>
+                        <ul>
+                            <li>店铺评分≥4.7（当前：4.9 ✅）</li>
+                            <li>商品库存≥50 件（当前：100+ ✅）</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge available">可报名</span>
+                    <button class="btn-signup" onclick="showSignupModal(2)">一键报名</button>
+                </div>
+            </div>
+
+            <!-- Card 3: 淘宝直播 -->
+            <div class="activity-card recommended">
+                <div class="card-header">
+                    <span class="activity-name">淘宝直播 - 新品首发</span>
+                    <span class="activity-type">直播活动</span>
+                </div>
+                <div class="card-body">
+                    <div class="activity-time">
+                        <span>📅 2026-03-25 19:00 至 23:00</span>
+                        <span>⏰ 报名截止：2026-03-22</span>
+                    </div>
+                    <div class="activity-discount">💰 直播间专享价</div>
+                    <div class="activity-tags">
+                        <span class="tag recommend">⭐ 推荐</span>
+                    </div>
+                    <div class="activity-requirements">
+                        <strong>参与条件：</strong>
+                        <ul>
+                            <li>开通淘宝直播（已开通 ✅）</li>
+                            <li>新品上架≤7 天（符合 ✅）</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge available">可报名</span>
+                    <button class="btn-signup" onclick="showSignupModal(3)">一键报名</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">📋 618 年中大促 - 报名确认</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- 活动信息 -->
+                <div class="section">
+                    <h3>活动信息</h3>
+                    <p>活动时间：2026-06-18 至 2026-06-20</p>
+                    <p>优惠力度：满 300 减 50</p>
+                    <p>报名截止：2026-06-10 23:59</p>
+                </div>
+
+                <!-- AI 填写预览 -->
+                <div class="section">
+                    <h3>🤖 AI 自动填写预览</h3>
+                    <div class="ai-preview">
+                        <div class="preview-item">
+                            <label>店铺名称：</label>
+                            <span>十角兽服饰旗舰店</span>
+                        </div>
+                        <div class="preview-item">
+                            <label>店铺评分：</label>
+                            <span>4.9 分 ✅</span>
+                        </div>
+                        <div class="preview-item">
+                            <label>近 30 天销量：</label>
+                            <span>256 件 ✅</span>
+                        </div>
+                        <div class="preview-item">
+                            <label>7 天无理由：</label>
+                            <span>已开通 ✅</span>
+                        </div>
+                        <div class="preview-item">
+                            <label>参与商品：</label>
+                            <span>50 个</span>
+                        </div>
+                        <div class="preview-item">
+                            <label>优惠方案：</label>
+                            <span>满 300 减 50（AI 推荐）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报名材料 -->
+                <div class="section">
+                    <h3>报名材料</h3>
+                    <ul class="material-list">
+                        <li class="material-ready">✅ 店铺资质（自动获取）</li>
+                        <li class="material-ready">✅ 商品清单（自动获取）</li>
+                        <li class="material-ready">✅ 优惠方案（AI 生成）</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmSignup()">确认报名</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal success-modal" id="successModal">
+        <div class="modal-content">
+            <div class="success-icon">✅</div>
+            <h2>报名成功！</h2>
+            <p>报名号：BM202603150001</p>
+            <p>审核结果将在 3 个工作日内通知</p>
+            <button class="btn btn-primary" onclick="closeSuccessModal()">好的</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="team-info">
+                <h4>十角兽科技</h4>
+                <p>联系人：大王 | 邮箱：demo@shijiaoshou.com</p>
+                <p>地址：南京市</p>
+            </div>
+            <div class="copyright">
+                <p>© 2026 店小秘。All rights reserved.</p>
+                <p>淘宝 AI 大赛参赛作品</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentActivityId = null;
+
+        // 显示报名弹窗
+        function showSignupModal(activityId) {
+            currentActivityId = activityId;
+            const titles = {
+                1: '📋 618 年中大促 - 报名确认',
+                2: '📋 聚划算 - 服饰专场 - 报名确认',
+                3: '📋 淘宝直播 - 新品首发 - 报名确认'
+            };
+            document.getElementById('modalTitle').textContent = titles[activityId];
+            document.getElementById('signupModal').style.display = 'flex';
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('signupModal').style.display = 'none';
+        }
+
+        // 关闭成功弹窗
+        function closeSuccessModal() {
+            document.getElementById('successModal').style.display = 'none';
+            // 更新按钮状态
+            if (currentActivityId) {
+                const btn = event.target.closest('.modal-content').querySelector('.btn-signup');
+                if (btn) {
+                    btn.textContent = '已报名';
+                    btn.disabled = true;
+                }
+            }
+        }
+
+        // 确认报名
+        function confirmSignup() {
+            const btn = document.querySelector('#signupModal .btn-primary');
+            btn.disabled = true;
+            btn.textContent = '🔄 提交中...';
+            
+            // 模拟 AI 报名过程
+            setTimeout(() => {
+                closeModal();
+                document.getElementById('successModal').style.display = 'flex';
+                btn.disabled = false;
+                btn.textContent = '确认报名';
+            }, 2000);
+        }
+
+        // 刷新活动
+        function refreshActivities() {
+            alert('🔄 正在刷新活动列表...\n\nAI 正在查询最新可报名活动，请稍候。');
+        }
+
+        // 导航函数
+        function navigateTo(page) {
+            alert('🎯 原型演示\n\n即将跳转到：' + page);
+        }
+
+        // 点击弹窗外部关闭
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

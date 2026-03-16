@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财务发票自动处理 - 店小秘</title>
+    <style>
+        /* ========== 全局样式 ========== */
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --primary-dark: #e65c00;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --info-color: #1890ff;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.16);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ========== Header ========== */
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: var(--spacing-md); }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .breadcrumb { margin-left: var(--spacing-md); color: var(--text-light); font-size: 14px; }
+        .breadcrumb a { color: var(--primary-color); text-decoration: none; }
+
+        /* ========== Main Content ========== */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+
+        /* ========== Page Header ========== */
+        .page-header {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+        .page-header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* ========== Upload Area ========== */
+        .upload-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .upload-box {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .upload-box:hover {
+            border-color: var(--primary-color);
+            background: #fff9f5;
+        }
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+        }
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: var(--spacing-sm);
+        }
+
+        /* ========== Recognition Result ========== */
+        .recognition-result {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--spacing-lg);
+        }
+        .invoice-preview {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            text-align: center;
+        }
+        .invoice-preview img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-sm);
+        }
+        .invoice-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-item label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .info-item span {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .confidence {
+            background: #e8f5e9;
+            color: var(--success-color);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            margin-top: var(--spacing-md);
+            text-align: center;
+        }
+
+        /* ========== Reconciliation ========== */
+        .reconciliation-result {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .reconciliation-result h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+        }
+        .match-result {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: #e8f5e9;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--success-color);
+        }
+        .match-icon { font-size: 24px; }
+
+        /* ========== Compliance Check ========== */
+        .compliance-check {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .compliance-check h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+        }
+        .check-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        .check-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+        }
+        .check-item.pass { border-left: 4px solid var(--success-color); }
+        .check-item.warning { border-left: 4px solid var(--warning-color); }
+
+        /* ========== Action Buttons ========== */
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+        .btn-secondary {
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+        .btn:disabled {
+            background: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            background: var(--card-bg);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            margin-top: var(--spacing-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .team-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .team-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+        .copyright { text-align: right; }
+        .copyright p {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .result-grid { grid-template-columns: 1fr; }
+            .action-buttons { flex-direction: column; }
+        }
+
+        /* ========== Animation ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .recognition-result, .reconciliation-result, .compliance-check {
+            animation: fadeIn 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="navigateTo('index.html')">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+            <span class="breadcrumb">
+                <a href="index.html">首页</a> / 财务发票
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <h1>📄 财务发票自动处理</h1>
+            <p>发票识别、自动对账、税务合规检查、一键生成凭证</p>
+        </section>
+
+        <!-- Upload Area -->
+        <section class="upload-section">
+            <div class="upload-box" onclick="simulateUpload()">
+                <div class="upload-icon">📤</div>
+                <p style="font-size: 16px; font-weight: 600;">拖拽发票文件到此处，或点击上传</p>
+                <p class="upload-hint">支持 JPG、PNG、PDF 格式，一次最多上传 10 张</p>
+            </div>
+        </section>
+
+        <!-- Recognition Result (模拟已上传) -->
+        <section class="recognition-result">
+            <div class="result-grid">
+                <div class="invoice-preview">
+                    <div style="background: #f5f5f5; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                        <span style="font-size: 48px;">🧾</span>
+                    </div>
+                    <p style="margin-top: var(--spacing-sm); font-size: 14px; color: var(--text-secondary);">发票预览</p>
+                </div>
+                <div class="invoice-info">
+                    <h3>🤖 AI 识别结果</h3>
+                    <div class="info-item">
+                        <label>发票代码：</label>
+                        <span>3100163130 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>发票号码：</label>
+                        <span>12345678 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>开票日期：</label>
+                        <span>2026-03-10 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>购买方：</label>
+                        <span>十角兽服饰旗舰店 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>销售方：</label>
+                        <span>XX 纺织有限公司 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>金额（不含税）：</label>
+                        <span>¥1000.00 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>税额：</label>
+                        <span>¥130.00 ✅</span>
+                    </div>
+                    <div class="info-item">
+                        <label>价税合计：</label>
+                        <span>¥1130.00 ✅</span>
+                    </div>
+                    <div class="confidence">
+                        ✅ 识别置信度：98%
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary">🔄 重新识别</button>
+                        <button class="btn btn-primary" onclick="confirmRecognition()">确认无误</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reconciliation Result -->
+        <section class="reconciliation-result">
+            <h3>📊 自动对账结果</h3>
+            <div class="match-result">
+                <span class="match-icon">✅</span>
+                <span style="font-weight: 600;">已匹配订单：ORD202603100001</span>
+                <span>订单金额：¥1130.00</span>
+                <span>匹配状态：一致</span>
+            </div>
+        </section>
+
+        <!-- Compliance Check -->
+        <section class="compliance-check">
+            <h3>🛡️ 税务合规检查</h3>
+            <div class="check-list">
+                <div class="check-item pass">
+                    <span>✅ 发票真伪验证</span>
+                    <span style="color: var(--success-color); font-weight: 600;">通过</span>
+                </div>
+                <div class="check-item pass">
+                    <span>✅ 抬头正确性</span>
+                    <span style="color: var(--success-color); font-weight: 600;">通过</span>
+                </div>
+                <div class="check-item pass">
+                    <span>✅ 抵扣合规性</span>
+                    <span style="color: var(--success-color); font-weight: 600;">通过</span>
+                </div>
+                <div class="check-item warning">
+                    <span>⚠️ 税务申报</span>
+                    <span style="color: var(--warning-color); font-weight: 600;">需在 3 月 31 日前申报</span>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary">查看明细</button>
+                <button class="btn btn-primary" onclick="generateVoucher()">生成记账凭证</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="team-info">
+                <h4>十角兽科技</h4>
+                <p>联系人：大王 | 邮箱：demo@shijiaoshou.com</p>
+                <p>地址：南京市</p>
+            </div>
+            <div class="copyright">
+                <p>© 2026 店小秘。All rights reserved.</p>
+                <p>淘宝 AI 大赛参赛作品</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 模拟上传
+        function simulateUpload() {
+            alert('📤 模拟上传\n\n在实际产品中，这里会打开文件选择器，上传后进行 OCR 识别。\n\n识别完成后会显示发票详细信息。');
+        }
+
+        // 确认识别
+        function confirmRecognition() {
+            alert('✅ 识别结果已确认\n\n正在自动对账...');
+            setTimeout(() => {
+                alert('📊 对账完成\n\n已找到匹配订单：ORD202603100001\n金额一致，可以入账。');
+            }, 1000);
+        }
+
+        // 生成凭证
+        function generateVoucher() {
+            alert('📝 正在生成记账凭证...\n\n借：原材料/库存商品 ¥1000.00\n借：应交税费 - 应交增值税 ¥130.00\n贷：应付账款 ¥1130.00');
+            setTimeout(() => {
+                alert('✅ 凭证生成成功！\n\n凭证号：PZ-2026-03-0001\n已保存到会计账簿。');
+            }, 1500);
+        }
+
+        // 导航
+        function navigateTo(page) {
+            alert('🎯 原型演示\n\n即将跳转到：' + page);
+        }
+    </script>
+</body>
+</html>

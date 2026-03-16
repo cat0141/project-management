@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财务发票自动处理 - 店小秘（对话式）</title>
+    <style>
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; }
+        .breadcrumb { margin-left: 12px; color: var(--text-secondary); font-size: 14px; }
+        .breadcrumb a { color: var(--primary-color); text-decoration: none; }
+
+        .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+        .chat-panel {
+            width: 400px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .chat-header h2 { font-size: 18px; color: var(--text-primary); }
+        .chat-header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .message { display: flex; gap: 12px; max-width: 90%; }
+        .message.ai { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .avatar.ai { background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); }
+        .avatar.user { background: linear-gradient(135deg, #667eea, #764ba2); }
+        
+        .message-content {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .message.ai .message-content { background: #fff3e0; border-bottom-left-radius: 4px; }
+        .message.user .message-content { background: var(--primary-color); color: white; border-bottom-right-radius: 4px; }
+
+        .chat-input-area {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        .input-box { display: flex; gap: 8px; }
+        .input-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-box input:focus { border-color: var(--primary-color); }
+        .input-box button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .business-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+        
+        .invoice-sections {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .section-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--spacing-lg);
+        }
+        .invoice-preview {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+            text-align: center;
+        }
+        .invoice-preview-placeholder {
+            background: #f5f5f5;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            border-radius: 8px;
+        }
+        
+        .info-list { display: flex; flex-direction: column; gap: 8px; }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-item label { font-size: 14px; color: var(--text-secondary); }
+        .info-item span { font-size: 14px; color: var(--text-primary); font-weight: 600; }
+        
+        .confidence {
+            background: #e8f5e9;
+            color: var(--success-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 12px;
+        }
+        
+        .check-list { display: flex; flex-direction: column; gap: 8px; }
+        .check-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-color);
+            border-radius: 8px;
+            border-left: 4px solid var(--success-color);
+        }
+        .check-item.warning { border-left-color: var(--warning-color); }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            margin-right: 8px;
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-secondary { background: var(--bg-color); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--border-color); }
+        
+        .action-buttons { display: flex; justify-content: flex-end; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="navigateTo('01-首页功能导航 - 对话式.html')">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+            <span class="breadcrumb">
+                <a href="01-首页功能导航 - 对话式.html">首页</a> / 财务发票
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Chat Panel -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h2>💬 店小秘 AI 助手</h2>
+                <p>财务发票智能处理</p>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="message-content">
+                        大王好！我来帮您处理发票～
+                        <br><br>
+                        请问您需要：
+                        <br>1️⃣ <strong>给客户开票</strong>（销项发票）
+                        <br>2️⃣ <strong>处理进货发票</strong>（进项发票）
+                        <br>3️⃣ <strong>线下已开票关联订单</strong>
+                        <br><br>
+                        或者直接告诉我您的需求，比如：
+                        <br>"给订单 12345 开票"
+                        <br>"这几个订单合并开票"
+                    </div>
+                </div>
+                
+                <div class="message user">
+                    <div class="avatar user">👤</div>
+                    <div class="message-content">给订单 12345 开票</div>
+                </div>
+                
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="message-content">
+                        好的，正在查询订单 12345...
+                        <br><br>
+                        📦 <strong>订单信息</strong>：
+                        <br>• 下单时间：2026-03-10
+                        <br>• 买家：王**（尾号 1234）
+                        <br>• 商品：白色连衣裙×1
+                        <br>• 金额：¥199.00
+                        <br><br>
+                        请问发票开给谁？
+                        <br>• 开个人（无需税号）
+                        <br>• 开公司（需要税号）
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-box">
+                    <input type="text" id="userInput" placeholder="输入您的需求..." onkeypress="if(event.keyCode===13) sendMessage()">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Panel -->
+        <div class="business-panel">
+            <div class="invoice-sections">
+                <!-- Recognition Result -->
+                <div class="section-card">
+                    <h3>🤖 AI 识别结果</h3>
+                    <div class="result-grid">
+                        <div class="invoice-preview">
+                            <div class="invoice-preview-placeholder">🧾</div>
+                            <p style="margin-top: 8px; font-size: 14px; color: var(--text-secondary);">发票预览</p>
+                        </div>
+                        <div class="invoice-info">
+                            <div class="info-list">
+                                <div class="info-item">
+                                    <label>发票代码：</label>
+                                    <span>3100163130 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>发票号码：</label>
+                                    <span>12345678 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>开票日期：</label>
+                                    <span>2026-03-10 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>购买方：</label>
+                                    <span>十角兽服饰旗舰店 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>销售方：</label>
+                                    <span>XX 纺织有限公司 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>金额（不含税）：</label>
+                                    <span>¥1000.00 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>税额：</label>
+                                    <span>¥130.00 ✅</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>价税合计：</label>
+                                    <span>¥1130.00 ✅</span>
+                                </div>
+                            </div>
+                            <div class="confidence">✅ 识别置信度：98%</div>
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary">🔄 重新识别</button>
+                                <button class="btn btn-primary" onclick="confirmRecognition()">确认无误</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reconciliation -->
+                <div class="section-card">
+                    <h3>📊 自动对账结果</h3>
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: #e8f5e9; border-radius: 8px; border-left: 4px solid var(--success-color);">
+                        <span style="font-size: 24px;">✅</span>
+                        <span style="font-weight: 600;">已匹配订单：ORD202603100001</span>
+                        <span>订单金额：¥1130.00</span>
+                        <span>匹配状态：一致</span>
+                    </div>
+                </div>
+
+                <!-- Compliance Check -->
+                <div class="section-card">
+                    <h3>🛡️ 税务合规检查</h3>
+                    <div class="check-list">
+                        <div class="check-item">
+                            <span>✅ 发票真伪验证</span>
+                            <span style="color: var(--success-color); font-weight: 600;">通过</span>
+                        </div>
+                        <div class="check-item">
+                            <span>✅ 抬头正确性</span>
+                            <span style="color: var(--success-color); font-weight: 600;">通过</span>
+                        </div>
+                        <div class="check-item">
+                            <span>✅ 抵扣合规性</span>
+                            <span style="color: var(--success-color); font-weight: 600;">通过</span>
+                        </div>
+                        <div class="check-item warning">
+                            <span>⚠️ 税务申报</span>
+                            <span style="color: var(--warning-color); font-weight: 600;">需在 3 月 31 日前申报</span>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary">查看明细</button>
+                        <button class="btn btn-primary" onclick="generateVoucher()">生成记账凭证</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            input.value = '';
+            setTimeout(() => {
+                addMessage('ai', '好的，正在为您处理...<br><br>请问您需要什么帮助？');
+            }, 1000);
+        }
+
+        function addMessage(type, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="avatar ${type}">${type === 'ai' ? '🤖' : '👤'}</div>
+                <div class="message-content">${text}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function confirmRecognition() {
+            addMessage('ai', '✅ 识别结果已确认<br><br>📊 正在自动对账...<br><br>✅ 对账完成！已找到匹配订单：ORD202603100001<br>金额一致，可以入账。');
+        }
+
+        function generateVoucher() {
+            addMessage('ai', '📝 正在生成记账凭证...<br><br><strong>凭证预览</strong>：<br>借：原材料/库存商品 ¥1000.00<br>借：应交税费 - 应交增值税 ¥130.00<br>贷：应付账款 ¥1130.00<br><br>✅ 凭证生成成功！<br>凭证号：PZ-2026-03-0001');
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

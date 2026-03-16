@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目说明 - 小云记账报税</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', '思源黑体', 'Microsoft YaHei', system-ui, sans-serif;
+            line-height: 1.8;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 32px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h2 {
+            font-size: 24px;
+            color: #2d3748;
+            margin: 30px 0 15px;
+        }
+        h3 {
+            font-size: 20px;
+            color: #4a5568;
+            margin: 25px 0 12px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        code {
+            background: #f7fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #e53e3e;
+        }
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin: 20px 0;
+            color: #4a5568;
+            font-style: italic;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+            text-decoration: none;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-link">← 返回</a>
+        <div class="content">
+            <h1>小云记账报税 - 产品营销落地页</h1><br>
+<br>
+基于 React + Vite + TypeScript + Tailwind CSS 的现代化落地页项目。<br>
+<br>
+---<br>
+<br>
+<h2>🚀 快速开始</h2><br>
+<br>
+<h3>1. 安装依赖</h3><br>
+<br>
+<pre><code class="language-bash">cd site<br>
+npm install<br>
+</code></pre><br>
+<br>
+<h3>2. 启动开发服务器</h3><br>
+<br>
+<pre><code class="language-bash">npm run dev<br>
+</code></pre><br>
+<br>
+访问 http://localhost:3000 查看效果<br>
+<br>
+<h3>3. 构建生产版本</h3><br>
+<br>
+<pre><code class="language-bash">npm run build<br>
+</code></pre><br>
+<br>
+构建产物在 <code>dist/</code> 目录<br>
+<br>
+<h3>4. 预览生产版本</h3><br>
+<br>
+<pre><code class="language-bash">npm run preview<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>📂 项目结构</h2><br>
+<br>
+<pre><code class="language-">site/<br>
+├── src/<br>
+│   ├── components/          # React 组件<br>
+│   │   ├── Header.tsx       # 顶部导航<br>
+│   │   ├── Hero.tsx         # Hero 首屏<br>
+│   │   ├── RoleCards.tsx    # 角色卡片<br>
+│   │   ├── FeatureGrid.tsx  # 功能网格<br>
+│   │   ├── SceneCards.tsx   # 场景卡片<br>
+│   │   ├── StepsSection.tsx # 三步流程<br>
+│   │   ├── Testimonials.tsx # 用户评价<br>
+│   │   ├── GuaranteeGrid.tsx # 服务保障<br>
+│   │   ├── CTAFooter.tsx    # CTA 底部<br>
+│   │   └── index.ts         # 组件导出<br>
+│   ├── data/<br>
+│   │   └── mockData.ts      # 所有文案数据<br>
+│   ├── styles/<br>
+│   │   └── globals.css      # 全局样式<br>
+│   ├── App.tsx              # 主应用组件<br>
+│   └── main.tsx             # 入口文件<br>
+├── index.html<br>
+├── package.json<br>
+├── tailwind.config.js       # Tailwind 配置<br>
+├── vite.config.ts           # Vite 配置<br>
+└── tsconfig.json            # TypeScript 配置<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>🎨 设计系统</h2><br>
+<br>
+<h3>色彩</h3><br>
+<ul><li><strong>主色：</strong> <code>#4A6CF7</code>（科技蓝）</li><br>
+<li><strong>辅助色：</strong> <code>#E8F0FE</code>（清新蓝）、<code>#F5F7FA</code>（柔和蓝灰）</li><br>
+<li><strong>功能色：</strong> 成功绿 <code>#52C41A</code>、警示橙 <code>#FA8C16</code></li><br>
+<br>
+<h3>组件</h3><br>
+<li><strong>卡片圆角：</strong> 12px - 16px</li><br>
+<li><strong>按钮圆角：</strong> 24px（pill-shaped）</li><br>
+<li><strong>阴影：</strong> 轻阴影 <code>0 2px 8px rgba(0,0,0,0.06)</code></li><br>
+<br>
+<h3>排版</h3><br>
+<li><strong>H1：</strong> 28-32px Bold</li><br>
+<li><strong>H2：</strong> 22-24px SemiBold</li><br>
+<li><strong>Body：</strong> 14-16px Regular</li><br>
+<br>
+---<br>
+<br>
+<h2>✏️ 修改文案</h2><br>
+<br>
+所有文案都在 <code>src/data/mockData.ts</code> 文件中，直接修改即可。<br>
+<br>
+例如修改 Hero 标题：<br>
+<br>
+<pre><code class="language-typescript">hero: {<br>
+  title: '你的新标题',  // 修改这里<br>
+  subtitle: '你的新副标题',<br>
+  // ...<br>
+}<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>🎯 页面结构（8 个区块）</h2><br>
+<br>
+1. <strong>Hero 首屏</strong> - 品牌 + 主标题 + CTA<br>
+2. <strong>角色定位</strong> - 3 个角色卡片（老板/会计/税务负责人）<br>
+3. <strong>8 大核心功能</strong> - 4×2 网格布局<br>
+4. <strong>三大场景</strong> - 3 列卡片（电商/小微/初创）<br>
+5. <strong>三步完成</strong> - 步骤列表 + 手机截图<br>
+6. <strong>用户评价</strong> - 6 条评价瀑布流<br>
+7. <strong>五大保障</strong> - 2×3 网格布局<br>
+8. <strong>CTA Footer</strong> - 行动号召<br>
+<br>
+---<br>
+<br>
+<h2>🛠️ 技术栈</h2><br>
+<li><strong>框架：</strong> React 18.3 + TypeScript 5.5</li><br>
+<li><strong>构建工具：</strong> Vite 5.3</li><br>
+<li><strong>样式：</strong> Tailwind CSS 3.4</li><br>
+<li><strong>包管理器：</strong> npm 10.9</li><br>
+<br>
+---<br>
+<br>
+<h2>📱 响应式设计</h2><br>
+<li><strong>移动端优先：</strong> 默认单列布局</li><br>
+<li><strong>平板：</strong> 2 列网格（≥640px）</li><br>
+<li><strong>桌面：</strong> 3-4 列网格（≥1024px）</li><br>
+<br>
+---<br>
+<br>
+<h2>🚀 后续优化建议</h2><br>
+<br>
+<h3>可以添加的功能</h3><br>
+<br>
+1. <strong>动效增强</strong><br>
+<li>滚动动画（AOS / Framer Motion）</li><br>
+<li>元素渐入效果</li><br>
+<li>数字计数动画</li><br>
+<br>
+2. <strong>表单功能</strong><br>
+<li>注册表单</li><br>
+<li>预约演示表单</li><br>
+<li>联系表单</li><br>
+<br>
+3. <strong>数据分析</strong><br>
+<li>Google Analytics</li><br>
+<li>百度统计</li><br>
+<li>转化追踪</li><br>
+<br>
+4. <strong>SEO 优化</strong><br>
+<li>Meta 标签完善</li><br>
+<li>Sitemap</li><br>
+<li>结构化数据</li><br>
+<br>
+5. <strong>性能优化</strong><br>
+<li>图片懒加载</li><br>
+<li>代码分割</li><br>
+<li>CDN 部署</li></ul><br>
+<br>
+---<br>
+<br>
+<h2>📄 许可证</h2><br>
+<br>
+本项目为淘宝 AI 大赛参赛作品。<br>
+<br>
+---<br>
+<br>
+<strong>创建日期：</strong> 2026-03-16  <br>
+<strong>版本：</strong> 1.0.0<br>
+
+        </div>
+    </div>
+</body>
+</html>

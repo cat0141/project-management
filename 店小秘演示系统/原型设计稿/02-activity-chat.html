@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>营销活动自动报名 - 店小秘（对话式）</title>
+    <style>
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; }
+        .breadcrumb { margin-left: 12px; color: var(--text-secondary); font-size: 14px; }
+        .breadcrumb a { color: var(--primary-color); text-decoration: none; }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            width: 400px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .chat-header h2 { font-size: 18px; color: var(--text-primary); }
+        .chat-header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 90%;
+        }
+        .message.ai { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .avatar.ai { background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); }
+        .avatar.user { background: linear-gradient(135deg, #667eea, #764ba2); }
+        
+        .message-content {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .message.ai .message-content {
+            background: #fff3e0;
+            border-bottom-left-radius: 4px;
+        }
+        .message.user .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        .input-box {
+            display: flex;
+            gap: 8px;
+        }
+        .input-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-box input:focus { border-color: var(--primary-color); }
+        .input-box button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Business Panel */
+        .business-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+        
+        .activity-list {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .activity-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .activity-card:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+        .activity-card.hot { border-left-color: var(--primary-color); }
+        .activity-card.urgent { border-left-color: var(--error-color); }
+        .activity-card.recommended { border-left-color: #1890ff; }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .activity-name { font-size: 20px; font-weight: 600; }
+        .activity-type {
+            font-size: 12px;
+            background: var(--bg-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .activity-time {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .activity-discount {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+        
+        .activity-tags { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tag {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .tag.hot { background: #fff3e0; color: var(--primary-color); }
+        .tag.recommend { background: #e3f2fd; color: #1890ff; }
+        .tag.urgent { background: #ffebee; color: var(--error-color); }
+        
+        .activity-requirements {
+            background: var(--bg-color);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .activity-requirements strong { display: block; margin-bottom: 8px; }
+        .activity-requirements ul { list-style: none; }
+        .activity-requirements li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .activity-requirements li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+        }
+        
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status-badge.available { background: #e8f5e9; color: var(--success-color); }
+        
+        .btn-signup {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-signup:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="navigateTo('01-首页功能导航 - 对话式.html')">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+            <span class="breadcrumb">
+                <a href="01-首页功能导航 - 对话式.html">首页</a> / 营销活动
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Chat Panel -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h2>💬 店小秘 AI 助手</h2>
+                <p>营销活动智能推荐与报名</p>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="message-content">
+                        大王好！我来帮您管理营销活动报名～
+                        <br><br>
+                        已为您查询到 <strong>3 个可报名活动</strong>，根据您店铺的情况：
+                        <br><br>
+                        ✅ <strong>强烈推荐</strong>：618 年中大促
+                        <br>• 预计销量提升：+50%
+                        <br>• 活动级别：S 级
+                        <br>• 报名截止：还剩 5 天
+                        <br><br>
+                        要我帮您报名吗？
+                    </div>
+                </div>
+                
+                <div class="message user">
+                    <div class="avatar user">👤</div>
+                    <div class="message-content">好的，帮我报名 618 活动</div>
+                </div>
+                
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="message-content">
+                        好的，正在为您准备报名材料...
+                        <br><br>
+                        📋 <strong>AI 自动填写预览</strong>：
+                        <br>• 店铺名称：十角兽服饰旗舰店 ✅
+                        <br>• 店铺评分：4.9 分 ✅
+                        <br>• 近 30 天销量：256 件 ✅
+                        <br>• 参与商品：50 个
+                        <br>• 优惠方案：满 300 减 50（AI 推荐）
+                        <br><br>
+                        确认无误吗？
+                        <br><br>
+                        <button class="btn-signup" onclick="confirmSignup()" style="margin-top: 8px;">✅ 确认报名</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-box">
+                    <input type="text" id="userInput" placeholder="输入您的需求..." onkeypress="if(event.keyCode===13) sendMessage()">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Panel -->
+        <div class="business-panel">
+            <div class="activity-list">
+                <!-- Card 1 -->
+                <div class="activity-card hot">
+                    <div class="card-header">
+                        <span class="activity-name">618 年中大促</span>
+                        <span class="activity-type">平台级活动</span>
+                    </div>
+                    <div class="activity-time">
+                        <span>📅 2026-06-18 至 2026-06-20</span>
+                        <span>⏰ 报名截止：2026-06-10</span>
+                    </div>
+                    <div class="activity-discount">💰 满 300 减 50</div>
+                    <div class="activity-tags">
+                        <span class="tag hot">🔥 热门</span>
+                        <span class="tag recommend">⭐ 推荐</span>
+                    </div>
+                    <div class="activity-requirements">
+                        <strong>参与条件：</strong>
+                        <ul>
+                            <li>店铺评分≥4.8（当前：4.9 ✅）</li>
+                            <li>近 30 天销量≥100 件（当前：256 件 ✅）</li>
+                            <li>支持 7 天无理由退换（已开通 ✅）</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <span class="status-badge available">可报名</span>
+                        <button class="btn-signup" onclick="triggerSignup('618 年中大促')">一键报名</button>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="activity-card urgent">
+                    <div class="card-header">
+                        <span class="activity-name">聚划算 - 服饰专场</span>
+                        <span class="activity-type">类目活动</span>
+                    </div>
+                    <div class="activity-time">
+                        <span>📅 2026-03-20 至 2026-03-22</span>
+                        <span>⏰ 报名截止：2026-03-18</span>
+                    </div>
+                    <div class="activity-discount">💰 5 折起</div>
+                    <div class="activity-tags">
+                        <span class="tag urgent">⚠️ 即将截止</span>
+                    </div>
+                    <div class="activity-requirements">
+                        <strong>参与条件：</strong>
+                        <ul>
+                            <li>店铺评分≥4.7（当前：4.9 ✅）</li>
+                            <li>商品库存≥50 件（当前：100+ ✅）</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <span class="status-badge available">可报名</span>
+                        <button class="btn-signup" onclick="triggerSignup('聚划算 - 服饰专场')">一键报名</button>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="activity-card recommended">
+                    <div class="card-header">
+                        <span class="activity-name">淘宝直播 - 新品首发</span>
+                        <span class="activity-type">直播活动</span>
+                    </div>
+                    <div class="activity-time">
+                        <span>📅 2026-03-25 19:00 至 23:00</span>
+                        <span>⏰ 报名截止：2026-03-22</span>
+                    </div>
+                    <div class="activity-discount">💰 直播间专享价</div>
+                    <div class="activity-tags">
+                        <span class="tag recommend">⭐ 推荐</span>
+                    </div>
+                    <div class="activity-requirements">
+                        <strong>参与条件：</strong>
+                        <ul>
+                            <li>开通淘宝直播（已开通 ✅）</li>
+                            <li>新品上架≤7 天（符合 ✅）</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <span class="status-badge available">可报名</span>
+                        <button class="btn-signup" onclick="triggerSignup('淘宝直播 - 新品首发')">一键报名</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            input.value = '';
+            setTimeout(() => {
+                addMessage('ai', '好的，正在为您处理...<br><br>请问您需要什么帮助？');
+            }, 1000);
+        }
+
+        function addMessage(type, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="avatar ${type}">${type === 'ai' ? '🤖' : '👤'}</div>
+                <div class="message-content">${text}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function triggerSignup(activityName) {
+            addMessage('user', `帮我报名${activityName}`);
+            setTimeout(() => {
+                addMessage('ai', `好的，正在为您准备${activityName}的报名材料...<br><br>📋 <strong>AI 自动填写预览</strong>：<br>• 店铺名称：十角兽服饰旗舰店 ✅<br>• 店铺评分：4.9 分 ✅<br>• 近 30 天销量：256 件 ✅<br>• 参与商品：50 个<br>• 优惠方案：满 300 减 50（AI 推荐）<br><br>确认无误吗？<br><br><button class="btn-signup" onclick="confirmSignup()" style="margin-top: 8px;">✅ 确认报名</button>`);
+            }, 800);
+        }
+
+        function confirmSignup() {
+            addMessage('ai', '✅ <strong>报名成功！</strong><br><br>报名号：BM202603150001<br>审核结果将在 3 个工作日内通知<br><br>🎉 礼花动画');
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

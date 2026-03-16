@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店小秘 - 电商智能操作 Agent（对话式）</title>
+    <style>
+        :root {
+            --primary-color: #ff6a00;
+            --primary-light: #ff9000;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --success-color: #52c41a;
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; font-weight: bold;
+        }
+        .shop-name { font-size: 16px; font-weight: 600; }
+
+        /* Main Layout - 左右分栏 */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* 左侧对话面板 */
+        .chat-panel {
+            width: 400px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .chat-header h2 { font-size: 18px; color: var(--text-primary); }
+        .chat-header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 90%;
+        }
+        .message.ai { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .avatar.ai { background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); }
+        .avatar.user { background: linear-gradient(135deg, #667eea, #764ba2); }
+        
+        .message-content {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .message.ai .message-content {
+            background: #fff3e0;
+            border-bottom-left-radius: 4px;
+        }
+        .message.user .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .quick-suggestions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .suggestion-chip {
+            background: white;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .suggestion-chip:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        .input-box {
+            display: flex;
+            gap: 8px;
+        }
+        .input-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-box input:focus {
+            border-color: var(--primary-color);
+        }
+        .input-box button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 右侧业务面板 */
+        .business-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+        
+        .function-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-lg);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .function-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .function-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+        }
+        .card-icon { font-size: 40px; margin-bottom: 12px; }
+        .card-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .card-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+        .efficiency-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">秘</div>
+            <span class="shop-name">十角兽服饰旗舰店</span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- 左侧对话面板 -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h2>💬 店小秘 AI 助手</h2>
+                <p>让电商经营像聊天一样简单</p>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- AI 欢迎消息 -->
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div>
+                        <div class="message-content">
+                            大王好！我是店小秘，您的电商智能操作助手～
+                            <br><br>
+                            我可以帮您：
+                            <br>• 自动报名参加营销活动
+                            <br>• 处理财务发票和开票
+                            <br>• 批量管理商品价格
+                            <br>• 智能投放广告
+                        </div>
+                        <div class="quick-suggestions">
+                            <div class="suggestion-chip" onclick="sendSuggestion('最近有什么活动可以报名？')">📅 最近有什么活动可以报名？</div>
+                            <div class="suggestion-chip" onclick="sendSuggestion('帮我给订单 12345 开发票')">📄 帮我给订单 12345 开发票</div>
+                            <div class="suggestion-chip" onclick="sendSuggestion('所有连衣裙涨价 20 元')">💰 所有连衣裙涨价 20 元</div>
+                            <div class="suggestion-chip" onclick="sendSuggestion('看看广告效果怎么样')">📊 看看广告效果怎么样</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-box">
+                    <input type="text" id="userInput" placeholder="输入您的需求，如：帮我报名 618 活动..." onkeypress="if(event.keyCode===13) sendMessage()">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧业务面板 -->
+        <div class="business-panel">
+            <div class="function-cards">
+                <div class="function-card" onclick="triggerFunction('activity')">
+                    <div class="card-icon">🔥</div>
+                    <h3 class="card-title">营销活动自动报名</h3>
+                    <p class="card-desc">AI 自动监控活动，智能推荐最适合的活动，一键完成报名</p>
+                    <span class="efficiency-tag">提效 98%</span>
+                </div>
+
+                <div class="function-card" onclick="triggerFunction('invoice')">
+                    <div class="card-icon">📄</div>
+                    <h3 class="card-title">财务发票处理</h3>
+                    <p class="card-desc">基于订单智能开票，支持单订单/多订单合并开票</p>
+                    <span class="efficiency-tag">提效 90%</span>
+                </div>
+
+                <div class="function-card" onclick="triggerFunction('product')">
+                    <div class="card-icon">📦</div>
+                    <h3 class="card-title">商品智能管理</h3>
+                    <p class="card-desc">对话式商品上架，批量调价，AI 自动生成商品详情</p>
+                    <span class="efficiency-tag">提效 98%</span>
+                </div>
+
+                <div class="function-card" onclick="triggerFunction('ads')">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">广告自动投放</h3>
+                    <p class="card-desc">智能设置广告计划，ROI 目标自动优化，实时效果监控</p>
+                    <span class="efficiency-tag">提效 93%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // 添加用户消息
+            addMessage('user', text);
+            input.value = '';
+
+            // 模拟 AI 回复
+            setTimeout(() => {
+                let aiResponse = '';
+                if (text.includes('活动') || text.includes('报名')) {
+                    aiResponse = '好的，正在为您查询可报名活动...<br><br>📅 找到 3 个可报名活动：<br>1️⃣ 618 年中大促（推荐⭐⭐⭐⭐⭐）<br>2️⃣ 聚划算 - 服饰专场<br>3️⃣ 淘宝直播 - 新品首发<br><br>建议您报名 618 年中大促，预计销量可提升 50%。要我帮您报名吗？';
+                } else if (text.includes('发票') || text.includes('开票')) {
+                    aiResponse = '好的，请问要给哪个订单开票？<br><br>您可以提供：<br>• 订单号<br>• 下单日期 + 商品名称<br>• 买家昵称';
+                } else if (text.includes('涨价') || text.includes('调价')) {
+                    aiResponse = '好的，正在为您筛选商品...<br><br>📦 找到 10 个连衣裙商品，确认都要涨价 20 元吗？<br><br>预览：<br>• 白色连衣裙 ¥199 → ¥219<br>• 黑色连衣裙 ¥299 → ¥319<br>• ...共 10 个商品';
+                } else if (text.includes('广告') || text.includes('效果')) {
+                    aiResponse = '📊 广告效果报表（近 7 天）<br><br>总消耗：¥3528<br>总点击：1960 次<br>总成交：140 单<br>综合 ROI：7.9 ⭐⭐⭐⭐⭐<br><br>效果优秀！要继续投放吗？';
+                } else {
+                    aiResponse = '好的，我正在处理您的需求...<br><br>请问您具体想要做什么呢？我可以帮助您：<br>• 报名营销活动<br>• 处理发票<br>• 管理商品<br>• 投放广告';
+                }
+                addMessage('ai', aiResponse);
+            }, 1000);
+        }
+
+        function addMessage(type, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="avatar ${type}">${type === 'ai' ? '🤖' : '👤'}</div>
+                <div class="message-content">${text}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        function triggerFunction(type) {
+            const suggestions = {
+                'activity': '帮我报名 618 活动',
+                'invoice': '我要给客户开发票',
+                'product': '所有连衣裙涨价 20 元',
+                'ads': '看看广告效果怎么样'
+            };
+            document.getElementById('userInput').value = suggestions[type];
+            sendMessage();
+        }
+    </script>
+</body>
+</html>
