@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布问题复盘</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', '思源黑体', 'Microsoft YaHei', system-ui, sans-serif;
+            line-height: 1.8;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 32px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h2 {
+            font-size: 24px;
+            color: #2d3748;
+            margin: 30px 0 15px;
+        }
+        h3 {
+            font-size: 20px;
+            color: #4a5568;
+            margin: 25px 0 12px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        code {
+            background: #f7fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #e53e3e;
+        }
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin: 20px 0;
+            color: #4a5568;
+            font-style: italic;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+            text-decoration: none;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-link">← 返回</a>
+        <div class="content">
+            <h1>工作复盘 - 小云记账报税落地页发布问题</h1><br>
+<br>
+<strong>日期：</strong> 2026-03-16  <br>
+<strong>项目：</strong> 淘宝 AI 大赛 - 小云记账报税落地页  <br>
+<strong>复盘人：</strong> 小王<br>
+<br>
+---<br>
+<br>
+<h2>📋 问题汇总</h2><br>
+<br>
+<h3>问题 1：Vite 不允许外网域名访问</h3><br>
+<br>
+<strong>错误信息：</strong><br>
+<pre><code class="language-">Blocked request. This host ("xxx.trycloudflare.com") is not allowed.<br>
+To allow this host, add "xxx.trycloudflare.com" to <code>server.allowedHosts</code> in vite.config.js.<br>
+</code></pre><br>
+<br>
+<strong>原因分析：</strong><br>
+<ul><li>Vite 默认只允许 <code>localhost</code> 和 <code>127.0.0.1</code> 访问</li><br>
+<li>使用内网穿透时，Cloudflare 的域名不在白名单中</li><br>
+<li>导致外网访问被拒绝</li><br>
+<br>
+<strong>解决方案：</strong><br>
+<pre><code class="language-javascript">// vite.config.ts<br>
+export default defineConfig({<br>
+  server: {<br>
+    port: 3000,<br>
+    host: true,<br>
+    allowedHosts: [<br>
+      '.trycloudflare.com'  // 允许所有 trycloudflare.com 子域名<br>
+    ]<br>
+  }<br>
+})<br>
+</code></pre><br>
+<br>
+<strong>后续避免方法：</strong><br>
+1. ✅ 在 <code>vite.config.ts</code> 中添加 <code>allowedHosts: ['.trycloudflare.com']</code><br>
+2. ✅ 创建项目模板时包含此配置<br>
+3. ✅ 编写《Vite 项目发布检查清单》<br>
+<br>
+---<br>
+<br>
+<h3>问题 2：Tailwind CSS 使用了不存在的类名</h3><br>
+<br>
+<strong>错误信息：</strong><br>
+<pre><code class="language-">The <code>hover:scale-102</code> class does not exist.<br>
+The <code>border-black/4</code> class does not exist.<br>
+</code></pre><br>
+<br>
+<strong>原因分析：</strong><br>
+<li><code>scale-102</code> 不是 Tailwind 标准值（标准值是 100、105、110 等）</li><br>
+<li><code>border-black/4</code> 的斜杠语法在 <code>@apply</code> 中不支持</li><br>
+<li>自定义的缩放值需要在 tailwind.config.js 中定义</li><br>
+<br>
+<strong>解决方案：</strong><br>
+<pre><code class="language-css">/<em> 修改前 </em>/<br>
+@apply hover:scale-102<br>
+@apply border-black/4<br>
+<br>
+/<em> 修改后 </em>/<br>
+@apply hover:scale-105<br>
+@apply border-gray-200<br>
+</code></pre><br>
+<br>
+<strong>后续避免方法：</strong><br>
+1. ✅ 只使用 Tailwind 标准类名<br>
+2. ✅ 避免在 <code>@apply</code> 中使用斜杠语法（如 <code>border-black/4</code>）<br>
+3. ✅ 需要自定义值时，在 <code>tailwind.config.js</code> 的 <code>theme.extend</code> 中定义<br>
+4. ✅ 创建《Tailwind CSS 常用类名速查表》<br>
+<br>
+---<br>
+<br>
+<h3>问题 3：端口被占用导致服务重启</h3><br>
+<br>
+<strong>问题描述：</strong><br>
+<li>每次修复错误后重启 Vite，端口号递增（3000 → 3001 → 3002 → 3003）</li><br>
+<li>需要重新启动内网穿透指向新端口</li><br>
+<li>导致外网链接频繁变化</li><br>
+<br>
+<strong>原因分析：</strong><br>
+<li>旧的 Vite 进程没有被完全杀死</li><br>
+<li>端口被占用，Vite 自动尝试下一个可用端口</li><br>
+<br>
+<strong>解决方案：</strong><br>
+<pre><code class="language-bash"><h1>彻底杀死所有 Node 进程</h1><br>
+pkill -f "node.*vite"<br>
+<h1>或者</h1><br>
+lsof -ti:3000 | xargs kill -9<br>
+</code></pre><br>
+<br>
+<strong>后续避免方法：</strong><br>
+1. ✅ 重启前先 <code>pkill -f vite</code> 清理旧进程<br>
+2. ✅ 在 <code>vite.config.ts</code> 中设置 <code>strictPort: true</code>（端口占用时报错而不是自动切换）<br>
+3. ✅ 使用脚本一键重启（清理进程 + 启动服务 + 启动隧道）<br>
+<br>
+---<br>
+<br>
+<h3>问题 4：内网穿透链接频繁变化</h3><br>
+<br>
+<strong>问题描述：</strong><br>
+<li>每次重启 Cloudflare Tunnel 都会生成新的随机域名</li><br>
+<li>导致外网链接不固定，需要重新分享</li><br>
+<br>
+<strong>原因分析：</strong><br>
+<li>使用的是 Quick Tunnel（临时隧道）</li><br>
+<li>Quick Tunnel 设计就是临时的，每次生成新域名</li><br>
+<br>
+<strong>解决方案：</strong><br>
+<br>
+<strong>方案 A：使用命名隧道（推荐长期项目）</strong><br>
+<pre><code class="language-bash"><h1>1. 创建命名隧道</h1><br>
+cloudflared tunnel create my-tunnel<br>
+<br>
+<h1>2. 配置隧道</h1><br>
+cloudflared tunnel route dns my-tunnel myapp.example.com<br>
+<br>
+<h1>3. 运行隧道</h1><br>
+cloudflared tunnel run my-tunnel<br>
+</code></pre><br>
+<br>
+<strong>方案 B：保持隧道运行（推荐临时演示）</strong><br>
+<pre><code class="language-bash"><h1>使用 nohup 后台运行，不关闭</h1><br>
+nohup cloudflared tunnel --url http://localhost:3000 &gt; tunnel.log 2&gt;&amp;1 &amp;<br>
+</code></pre><br>
+<br>
+<strong>后续避免方法：</strong><br>
+1. ✅ 临时演示：使用 <code>nohup</code> 保持隧道运行，不要随意关闭<br>
+2. ✅ 长期项目：创建命名隧道，使用固定域名<br>
+3. ✅ 创建《内网穿透最佳实践》文档<br>
+<br>
+---<br>
+<br>
+<h2>🎯 核心教训</h2><br>
+<br>
+<h3>1. 新项目不能影响老项目</h3><br>
+<br>
+<strong>问题：</strong><br>
+<li>每个新项目都启动内网穿透，占用不同端口</li><br>
+<li>之前的项目隧道被关闭，导致无法访问</li><br>
+<br>
+<strong>解决方案：</strong><br>
+<pre><code class="language-">【多项目管理策略】<br>
+<br>
+1. 端口分配表<br>
+<li>3000: 小云记账报税落地页</li><br>
+<li>3001: [预留]</li><br>
+<li>3002: [预留]</li><br>
+<li>3003: [新项目]</li><br>
+<li>...</li><br>
+<br>
+2. 隧道管理<br>
+<li>每个项目独立隧道进程</li><br>
+<li>使用 nohup 后台运行</li><br>
+<li>记录每个项目的隧道 PID</li><br>
+<br>
+3. 项目状态表<br>
+<li>记录哪些项目正在运行</li><br>
+<li>记录对应的端口和隧道链接</li><br>
+<li>不要关闭正在演示的项目</li><br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h3>2. 发布前检查清单</h3><br>
+<br>
+<strong>Vite 项目发布前必须检查：</strong><br>
+<li>[ ] <code>vite.config.ts</code> 中配置了 <code>allowedHosts</code></li><br>
+<li>[ ] Tailwind CSS 类名都是标准值</li><br>
+<li>[ ] 没有在 <code>@apply</code> 中使用斜杠语法</li><br>
+<li>[ ] 端口没有被其他项目占用</li><br>
+<li>[ ] 内网穿透隧道已启动</li><br>
+<li>[ ] 外网链接可以访问</li><br>
+<li>[ ] 手机测试通过</li></ul><br>
+<br>
+---<br>
+<br>
+<h3>3. 项目文档化</h3><br>
+<br>
+<strong>每个项目应该有的文档：</strong><br>
+<br>
+1. <strong>README.md</strong> - 项目说明和运行方法<br>
+2. <strong>端口号</strong> - 固定在哪个端口运行<br>
+3. <strong>隧道链接</strong> - 外网访问地址（如果是固定隧道）<br>
+4. <strong>运行状态</strong> - 是否正在运行/演示中<br>
+<br>
+---<br>
+<br>
+<h2>📝 行动计划</h2><br>
+<br>
+<h3>立即执行</h3><br>
+<br>
+1. ✅ 创建 <code>工作复盘/</code> 文件夹（已完成）<br>
+2. ✅ 创建本复盘文档（已完成）<br>
+3. ⏳ 恢复之前项目的访问<br>
+4. ⏳ 创建多项目管理脚本<br>
+<br>
+<h3>本周完成</h3><br>
+<br>
+1. ⏳ 编写《Vite 项目发布检查清单》<br>
+2. ⏳ 编写《Tailwind CSS 常用类名速查表》<br>
+3. ⏳ 编写《内网穿透最佳实践》<br>
+4. ⏳ 创建项目状态管理工具<br>
+<br>
+<h3>长期改进</h3><br>
+<br>
+1. ⏳ 建立项目模板（包含正确的 Vite + Tailwind 配置）<br>
+2. ⏳ 使用命名隧道管理重要项目<br>
+3. ⏳ 创建项目仪表盘（显示所有项目状态）<br>
+<br>
+---<br>
+<br>
+<h2>💡 经验总结</h2><br>
+<br>
+<h3>技术层面</h3><br>
+<br>
+1. <strong>Vite 配置要提前准备</strong> - 不要等发布时才修改<br>
+2. <strong>Tailwind 类名要查文档</strong> - 不要凭感觉写<br>
+3. <strong>端口管理要有规划</strong> - 避免冲突<br>
+4. <strong>隧道运行要稳定</strong> - 使用 nohup 或命名隧道<br>
+<br>
+<h3>流程层面</h3><br>
+<br>
+1. <strong>发布前检查清单</strong> - 避免低级错误<br>
+2. <strong>项目状态追踪</strong> - 知道哪些项目在运行<br>
+3. <strong>文档即时整理</strong> - 遇到问题马上记录<br>
+4. <strong>模板化重复工作</strong> - 减少重复劳动<br>
+<br>
+<h3>思维层面</h3><br>
+<br>
+1. <strong>新项目不能影响老项目</strong> - 这是底线<br>
+2. <strong>稳定优先于快速</strong> - 先保证能访问，再优化<br>
+3. <strong>文档是资产</strong> - 今天的教训是明天的财富<br>
+4. <strong>工具化重复操作</strong> - 能用脚本就不要手动<br>
+<br>
+---<br>
+<br>
+<strong>复盘完成时间：</strong> 2026-03-16 10:54  <br>
+<strong>下次复盘日期：</strong> 有新项目发布时更新<br>
+<br>
+---<br>
+<br>
+<h2>📌 快速参考</h2><br>
+<br>
+<h3>常用命令</h3><br>
+<br>
+<pre><code class="language-bash"><h1>查看端口占用</h1><br>
+lsof -ti:3000<br>
+<br>
+<h1>杀死端口占用进程</h1><br>
+lsof -ti:3000 | xargs kill -9<br>
+<br>
+<h1>杀死所有 Vite 进程</h1><br>
+pkill -f vite<br>
+<br>
+<h1>启动内网穿透（后台运行）</h1><br>
+nohup cloudflared tunnel --url http://localhost:3000 &gt; tunnel.log 2&gt;&amp;1 &amp;<br>
+<br>
+<h1>查看隧道日志</h1><br>
+tail -f tunnel.log<br>
+<br>
+<h1>停止隧道</h1><br>
+pkill -f cloudflared<br>
+</code></pre><br>
+<br>
+<h3>配置文件模板</h3><br>
+<br>
+<strong>vite.config.ts（发布配置）</strong><br>
+<pre><code class="language-typescript">import { defineConfig } from 'vite'<br>
+import react from '@vitejs/plugin-react'<br>
+<br>
+export default defineConfig({<br>
+  plugins: [react()],<br>
+  server: {<br>
+    port: 3000,<br>
+    host: true,<br>
+    allowedHosts: ['.trycloudflare.com']<br>
+  }<br>
+})<br>
+</code></pre><br>
+<br>
+<strong>tailwind.config.js（常用扩展）</strong><br>
+<pre><code class="language-javascript">export default {<br>
+  content: ["./index.html", "./src/<em></em>/*.{js,ts,jsx,tsx}"],<br>
+  theme: {<br>
+    extend: {<br>
+      scale: {<br>
+        '102': '1.02',  // 如需要自定义<br>
+      }<br>
+    },<br>
+  },<br>
+  plugins: [],<br>
+}<br>
+</code></pre><br>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目文档查看器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'PingFang SC', '思源黑体', 'Microsoft YaHei', system-ui, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* 头部 */
+    .header {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      color: #1a202c;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .breadcrumb {
+      color: #718096;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    /* 主内容区 */
+    .main-content {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 30px;
+    }
+
+    /* 左侧：文档列表 */
+    .doc-sidebar {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      height: fit-content;
+    }
+
+    .doc-list {
+      list-style: none;
+    }
+
+    .doc-item {
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 2px solid transparent;
+    }
+
+    .doc-item:hover {
+      background: #f7fafc;
+      border-color: #e2e8f0;
+    }
+
+    .doc-item.active {
+      background: #ebf4ff;
+      border-color: #667eea;
+    }
+
+    .doc-icon {
+      font-size: 20px;
+    }
+
+    .doc-name {
+      flex: 1;
+      font-size: 14px;
+      color: #2d3748;
+      font-weight: 500;
+    }
+
+    .doc-type {
+      font-size: 12px;
+      color: #718096;
+      background: #edf2f7;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* 右侧：文档内容 */
+    .doc-viewer {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      min-height: 600px;
+    }
+
+    .doc-title {
+      font-size: 32px;
+      color: #1a202c;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .doc-meta {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #718096;
+    }
+
+    .doc-content {
+      line-height: 1.8;
+      color: #2d3748;
+    }
+
+    .doc-content h1 {
+      font-size: 28px;
+      margin: 30px 0 15px;
+      color: #1a202c;
+    }
+
+    .doc-content h2 {
+      font-size: 24px;
+      margin: 25px 0 12px;
+      color: #2d3748;
+    }
+
+    .doc-content h3 {
+      font-size: 20px;
+      margin: 20px 0 10px;
+      color: #4a5568;
+    }
+
+    .doc-content p {
+      margin-bottom: 15px;
+    }
+
+    .doc-content ul, .doc-content ol {
+      margin: 15px 0;
+      padding-left: 30px;
+    }
+
+    .doc-content li {
+      margin-bottom: 8px;
+    }
+
+    .doc-content code {
+      background: #f7fafc;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: #e53e3e;
+    }
+
+    .doc-content pre {
+      background: #1a202c;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    .doc-content pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .doc-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+
+    .doc-content th, .doc-content td {
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .doc-content th {
+      background: #f7fafc;
+      font-weight: 600;
+    }
+
+    .doc-content blockquote {
+      border-left: 4px solid #667eea;
+      padding-left: 20px;
+      margin: 20px 0;
+      color: #4a5568;
+      font-style: italic;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 100px 20px;
+      color: #718096;
+    }
+
+    .empty-state .icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: #2d3748;
+    }
+
+    /* 加载状态 */
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #718096;
+    }
+
+    .loading .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 返回按钮 */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 20px;
+    }
+
+    .back-btn:hover {
+      background: #5a67d8;
+    }
+
+    /* 响应式 */
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .doc-sidebar {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <div class="header">
+      <h1>📚 项目文档查看器</h1>
+      <div class="breadcrumb">
+        <a href="index.html">项目发布平台</a>
+        <span>›</span>
+        <span id="projectName">项目文档</span>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+      <!-- 左侧：文档列表 -->
+      <div class="doc-sidebar">
+        <h3 style="margin-bottom: 15px; color: #1a202c;">📁 文档列表</h3>
+        <ul class="doc-list" id="docList">
+          <!-- 文档列表将通过 JavaScript 动态生成 -->
+        </ul>
+      </div>
+
+      <!-- 右侧：文档内容 -->
+      <div class="doc-viewer">
+        <div id="docContent">
+          <div class="empty-state">
+            <div class="icon">📖</div>
+            <h3>选择一个文档查看</h3>
+            <p>从左侧列表中选择要查看的文档</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 从 URL 参数获取项目信息
+    const urlParams = new URLSearchParams(window.location.search);
+    const projectPath = urlParams.get('path');
+    const projectName = urlParams.get('name');
+
+    // 文档类型图标映射
+    const docIcons = {
+      'md': '📝',
+      'markdown': '📝',
+      'txt': '📄',
+      'pdf': '📕',
+      'doc': '📘',
+      'docx': '📘',
+      'json': '📋',
+      'yaml': '⚙️',
+      'yml': '⚙️',
+      'html': '🌐',
+      'htm': '🌐'
+    };
+
+    // 文档类型名称映射
+    const docTypeNames = {
+      'md': 'Markdown',
+      'markdown': 'Markdown',
+      'txt': '文本',
+      'pdf': 'PDF',
+      'doc': 'Word',
+      'docx': 'Word',
+      'json': 'JSON',
+      'yaml': 'YAML',
+      'yml': 'YAML',
+      'html': 'HTML',
+      'htm': 'HTML'
+    };
+
+    // API 基础地址（使用当前域名）
+    const API_BASE = window.location.origin;
+
+    // 加载文档列表
+    async function loadDocList() {
+      if (!projectPath) {
+        document.getElementById('docList').innerHTML = `
+          <li class="doc-item">
+            <span class="doc-icon">❌</span>
+            <span class="doc-name">未指定项目路径</span>
+          </li>
+        `;
+        return;
+      }
+
+      try {
+        // 从 API 加载文档列表
+        const response = await fetch(`${API_BASE}/api/docs?path=${encodeURIComponent(projectPath)}`);
+        if (response.ok) {
+          const docs = await response.json();
+          if (docs.length > 0) {
+            renderDocList(docs);
+            return;
+          }
+        }
+        // 如果 API 返回空或失败，使用示例数据
+        renderDocList(getSampleDocs());
+      } catch (error) {
+        console.error('加载文档列表失败:', error);
+        // 使用示例数据
+        renderDocList(getSampleDocs());
+      }
+    }
+
+    // 获取示例文档列表
+    function getSampleDocs() {
+      if (!projectPath) return [];
+
+      // 根据项目路径返回不同的文档列表
+      if (projectPath.includes('淘宝 AI 大赛') || projectPath.includes('原型设计稿')) {
+        return [
+          { name: '项目说明.md', path: '/root/.openclaw/workspace/店小秘演示系统/README.md', type: 'md' },
+          { name: '产品需求文档.md', path: '/root/.openclaw/workspace/店小秘演示系统/产品文档/PRD.md', type: 'md' },
+          { name: '业务流程图.md', path: '/root/.openclaw/workspace/店小秘演示系统/业务流程图/流程说明.md', type: 'md' },
+          { name: '设计文档.md', path: '/root/.openclaw/workspace/店小秘演示系统/原型设计稿/设计说明.md', type: 'md' },
+          { name: '技术架构.md', path: '/root/.openclaw/workspace/店小秘演示系统/技术架构.md', type: 'md' }
+        ];
+      } else if (projectPath.includes('小云记账报税')) {
+        return [
+          { name: 'README.md', path: '/root/.openclaw/workspace/淘宝 AI 大赛/小云记账报税 - 落地页/site/README.md', type: 'md' },
+          { name: '设计文档.md', path: '/root/.openclaw/workspace/淘宝 AI 大赛/小云记账报税 - 落地页设计分析.md', type: 'md' },
+          { name: '项目复盘.md', path: '/root/.openclaw/workspace/工作复盘/2026-03-16_小云记账报税落地页发布问题复盘.md', type: 'md' }
+        ];
+      } else {
+        return [
+          { name: '项目说明.md', path: projectPath + '/README.md', type: 'md' },
+          { name: '设计文档.md', path: projectPath + '/DESIGN.md', type: 'md' },
+          { name: '技术文档.md', path: projectPath + '/TECHNICAL.md', type: 'md' }
+        ];
+      }
+    }
+
+    // 渲染文档列表
+    function renderDocList(docs) {
+      const docList = document.getElementById('docList');
+      
+      if (docs.length === 0) {
+        docList.innerHTML = `
+          <li class="doc-item">
+            <span class="doc-icon">📭</span>
+            <span class="doc-name">暂无文档</span>
+          </li>
+        `;
+        return;
+      }
+
+      docList.innerHTML = docs.map((doc, index) => `
+        <li class="doc-item ${index === 0 ? 'active' : ''}" onclick="loadDoc('${doc.path}', this)">
+          <span class="doc-icon">${docIcons[doc.type] || '📄'}</span>
+          <span class="doc-name">${doc.name}</span>
+          <span class="doc-type">${docTypeNames[doc.type] || doc.type}</span>
+        </li>
+      `).join('');
+
+      // 自动加载第一个文档
+      if (docs.length > 0) {
+        loadDoc(docs[0].path, docList.children[0]);
+      }
+    }
+
+    // 加载文档内容
+    async function loadDoc(docPath, element) {
+      // 更新激活状态
+      document.querySelectorAll('.doc-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      if (element) {
+        element.classList.add('active');
+      }
+
+      const docContent = document.getElementById('docContent');
+      
+      // 显示加载状态
+      docContent.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>正在加载文档...</p>
+        </div>
+      `;
+
+      try {
+        // 从 API 加载文档内容（直接返回 HTML）
+        const response = await fetch(`${API_BASE}/api/doc?path=${encodeURIComponent(docPath)}`);
+        if (response.ok) {
+          const html = await response.text();
+          renderDocContentFromHtml(html, docPath);
+        } else {
+          // 如果 API 失败，显示示例内容
+          renderDocContent(getSampleDocContent(docPath));
+        }
+      } catch (error) {
+        console.error('加载文档失败:', error);
+        renderDocContent(getSampleDocContent(docPath));
+      }
+    }
+
+    // 获取示例文档内容
+    function getSampleDocContent(docPath) {
+      return {
+        name: docPath.split('/').pop(),
+        path: docPath,
+        type: docPath.split('.').pop(),
+        size: '12.5 KB',
+        updatedAt: new Date().toISOString(),
+        content: `# 文档内容加载中...
+
+**文件路径：** ${docPath}
+
+---
+
+## 说明
+
+由于安全限制，无法直接访问本地文件系统。
+
+### 解决方案：
+
+1. **启动文档服务**
+   \`\`\`bash
+   cd /root/.openclaw/workspace
+   python3 -m http.server 8081
+   \`\`\`
+
+2. **或者使用 API 服务**
+   需要后端支持来读取和转换 Markdown 文件
+
+3. **直接访问文件**
+   在文件管理器中打开：
+   \`\`\`
+   ${docPath}
+   \`\`\`
+
+---
+
+## 示例内容
+
+这是一个示例文档查看器。实际使用时需要：
+
+1. 后端 API 支持读取本地文件
+2. Markdown 渲染库（如 marked.js）
+3. 文件类型转换（Markdown → HTML）
+
+### 功能特性：
+
+- ✅ 文档列表展示
+- ✅ 文档类型图标
+- ✅ Markdown 渲染
+- ✅ 代码高亮
+- ✅ 表格支持
+- ✅ 响应式布局
+
+---
+
+**提示：** 请联系开发人员配置后端 API 服务。
+`
+      };
+    }
+
+    // 渲染文档内容（从 API 返回的 HTML）
+    function renderDocContentFromHtml(html, docPath) {
+      const docContent = document.getElementById('docContent');
+      
+      // 更新项目名称
+      document.getElementById('projectName').textContent = projectName || '项目文档';
+
+      const docName = docPath.split('/').pop();
+      const docType = docPath.split('.').pop().toUpperCase();
+
+      docContent.innerHTML = `
+        <h1 class="doc-title">📄 ${docName}</h1>
+        
+        <div class="doc-meta">
+          <div class="meta-item">
+            <span>📁</span>
+            <span>${docType}</span>
+          </div>
+          <div class="meta-item">
+            <span>📂</span>
+            <span>${docPath.substring(0, 50)}...</span>
+          </div>
+        </div>
+
+        <div class="doc-content">
+          ${html}
+        </div>
+      `;
+    }
+
+    // 渲染文档内容（本地数据）
+    function renderDocContent(docData) {
+      const docContent = document.getElementById('docContent');
+      
+      // 更新项目名称
+      document.getElementById('projectName').textContent = projectName || '项目文档';
+
+      // 简单的 Markdown 转 HTML
+      const htmlContent = simpleMarkdownToHtml(docData.content);
+
+      docContent.innerHTML = `
+        <h1 class="doc-title">📄 ${docData.name}</h1>
+        
+        <div class="doc-meta">
+          <div class="meta-item">
+            <span>📁</span>
+            <span>${docData.type?.toUpperCase() || 'UNKNOWN'}</span>
+          </div>
+          <div class="meta-item">
+            <span>💾</span>
+            <span>${docData.size || '-'}</span>
+          </div>
+          <div class="meta-item">
+            <span>🕐</span>
+            <span>${formatDate(docData.updatedAt)}</span>
+          </div>
+        </div>
+
+        <div class="doc-content">
+          ${htmlContent}
+        </div>
+      `;
+    }
+
+    // 简单的 Markdown 转 HTML（基础版本）
+    function simpleMarkdownToHtml(markdown) {
+      if (!markdown) return '';
+
+      let html = markdown;
+
+      // 标题
+      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+      // 粗体
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      // 斜体
+      html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+      // 代码块
+      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>');
+
+      // 行内代码
+      html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+
+      // 引用
+      html = html.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
+
+      // 列表
+      html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+
+      // 链接
+      html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+      // 换行
+      html = html.replace(/\n/g, '<br>');
+
+      return html;
+    }
+
+    // 格式化日期
+    function formatDate(dateString) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      return date.toLocaleString('zh-CN');
+    }
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', loadDocList);
+  </script>
+</body>
+</html>

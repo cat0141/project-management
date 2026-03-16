@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作复盘说明</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', '思源黑体', 'Microsoft YaHei', system-ui, sans-serif;
+            line-height: 1.8;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 32px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h2 {
+            font-size: 24px;
+            color: #2d3748;
+            margin: 30px 0 15px;
+        }
+        h3 {
+            font-size: 20px;
+            color: #4a5568;
+            margin: 25px 0 12px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        code {
+            background: #f7fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #e53e3e;
+        }
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin: 20px 0;
+            color: #4a5568;
+            font-style: italic;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+            text-decoration: none;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-link">← 返回</a>
+        <div class="content">
+            <h1>工作复盘 - 项目管理与经验沉淀</h1><br>
+<br>
+<strong>创建日期：</strong> 2026-03-16  <br>
+<strong>维护者：</strong> 小王<br>
+<br>
+---<br>
+<br>
+<h2>📁 文件夹用途</h2><br>
+<br>
+这个文件夹用于：<br>
+<br>
+1. <strong>记录工作复盘</strong> - 每个项目完成后记录遇到的问题和解决方案<br>
+2. <strong>项目管理</strong> - 追踪所有运行中的项目状态<br>
+3. <strong>经验沉淀</strong> - 将重复遇到的问题整理成文档和工具<br>
+4. <strong>避免踩坑</strong> - 新项目启动前查看，避免重复犯错<br>
+<br>
+---<br>
+<br>
+<h2>📂 文件结构</h2><br>
+<br>
+<pre><code class="language-">工作复盘/<br>
+├── README.md                      # 本文件 - 使用说明<br>
+├── 项目状态.md                    # 当前运行中的项目状态<br>
+├── project-manager.sh             # 项目管理脚本<br>
+├── 2026-03-16_小云记账报税落地页发布问题复盘.md  # 复盘文档示例<br>
+├── 项目发布检查清单.md            # TODO: 创建<br>
+├── 内网穿透最佳实践.md            # TODO: 创建<br>
+└── tailwind-cheatsheet.md         # TODO: 创建<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>🚀 快速开始</h2><br>
+<br>
+<h3>查看运行中的项目</h3><br>
+<br>
+<pre><code class="language-bash">cd /root/.openclaw/workspace/工作复盘<br>
+./project-manager.sh list<br>
+</code></pre><br>
+<br>
+<h3>启动新项目</h3><br>
+<br>
+<pre><code class="language-bash">./project-manager.sh start /path/to/project 3000<br>
+</code></pre><br>
+<br>
+<h3>停止项目</h3><br>
+<br>
+<pre><code class="language-bash">./project-manager.sh stop 3000<br>
+</code></pre><br>
+<br>
+<h3>查看帮助</h3><br>
+<br>
+<pre><code class="language-bash">./project-manager.sh help<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>📋 工作流程</h2><br>
+<br>
+<h3>新项目启动</h3><br>
+<br>
+1. <strong>检查端口</strong> - 确保端口不被占用<br>
+   <pre><code class="language-bash">   ./project-manager.sh list<br>
+   </code></pre><br>
+<br>
+2. <strong>启动项目</strong> - 使用脚本启动<br>
+   <pre><code class="language-bash">   ./project-manager.sh start /path/to/project 3000<br>
+   </code></pre><br>
+<br>
+3. <strong>记录状态</strong> - 更新 <code>项目状态.md</code><br>
+<br>
+4. <strong>测试访问</strong> - 确认外网链接可用<br>
+<br>
+---<br>
+<br>
+<h3>项目完成</h3><br>
+<br>
+1. <strong>停止项目</strong> - 释放资源<br>
+   <pre><code class="language-bash">   ./project-manager.sh stop 3000<br>
+   </code></pre><br>
+<br>
+2. <strong>更新状态</strong> - 标记为已完成<br>
+<br>
+3. <strong>创建复盘</strong> - 记录遇到的问题和解决方案<br>
+   <pre><code class="language-bash">   cp 复盘模板.md 2026-YYYY-MM-DD_项目名称复盘.md<br>
+   </code></pre><br>
+<br>
+4. <strong>归档文档</strong> - 移动到归档文件夹（如需要）<br>
+<br>
+---<br>
+<br>
+<h2>💡 核心原则</h2><br>
+<br>
+<h3>1. 新项目不能影响老项目</h3><br>
+<br>
+<strong>这是底线！</strong><br>
+<ul><li>✅ 每个项目使用独立端口</li><br>
+<li>✅ 使用 <code>nohup</code> 后台运行，不关闭</li><br>
+<li>✅ 停止项目前确认不再需要</li><br>
+<br>
+<h3>2. 文档即时整理</h3><br>
+<li>✅ 遇到问题马上记录</li><br>
+<li>✅ 解决方案要具体可执行</li><br>
+<li>✅ 包含命令、配置、示例</li><br>
+<br>
+<h3>3. 工具化重复操作</h3><br>
+<li>✅ 能用脚本就不要手动</li><br>
+<li>✅ 统一命令，减少记忆负担</li><br>
+<li>✅ 脚本要简单好用</li><br>
+<br>
+<h3>4. 状态可视化</h3><br>
+<li>✅ 知道哪些项目在运行</li><br>
+<li>✅ 知道端口分配情况</li><br>
+<li>✅ 知道外网链接是什么</li><br>
+<br>
+---<br>
+<br>
+<h2>📚 复盘文档模板</h2><br>
+<br>
+每个复盘文档应包含：<br>
+<br>
+<pre><code class="language-markdown"><h1>复盘标题</h1><br>
+<br>
+<strong>日期：</strong> YYYY-MM-DD<br>
+<strong>项目：</strong> 项目名称<br>
+<br>
+<h2>问题汇总</h2><br>
+<br>
+<h3>问题 1：XXX</h3><br>
+<br>
+<strong>错误信息：</strong><br>
+</code></pre><br>
+错误内容<br>
+<pre><code class="language-"><br>
+<strong>原因分析：</strong><br>
+<li>原因 1</li><br>
+<li>原因 2</li><br>
+<br>
+<strong>解决方案：</strong><br>
+</code></pre>bash<br>
+<h1>解决命令</h1><br>
+<pre><code class="language-"><br>
+<strong>后续避免方法：</strong><br>
+1. 方法 1<br>
+2. 方法 2<br>
+<br>
+<h2>核心教训</h2><br>
+<br>
+1. 教训 1<br>
+2. 教训 2<br>
+<br>
+<h2>行动计划</h2><br>
+<li>[ ] 立即执行</li><br>
+<li>[ ] 本周完成</li><br>
+<li>[ ] 长期改进</li><br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>🔧 项目管理脚本功能</h2><br>
+<br>
+<h3>命令列表</h3><br>
+<br>
+| 命令 | 说明 | 示例 |<br>
+|------|------|------|<br>
+| <code>start</code> | 启动项目 | <code>./project-manager.sh start /path 3000</code> |<br>
+| <code>stop</code> | 停止项目 | <code>./project-manager.sh stop 3000</code> |<br>
+| <code>stopall</code> | 停止所有 | <code>./project-manager.sh stopall</code> |<br>
+| <code>list</code> | 列出项目 | <code>./project-manager.sh list</code> |<br>
+| <code>status</code> | 项目状态 | <code>./project-manager.sh status 3000</code> |<br>
+| <code>clean</code> | 清理进程 | <code>./project-manager.sh clean</code> |<br>
+| <code>help</code> | 帮助信息 | <code>./project-manager.sh help</code> |<br>
+<br>
+<h3>功能特点</h3><br>
+<li>✅ 自动检查端口占用</li><br>
+<li>✅ 后台运行，不占用终端</li><br>
+<li>✅ 自动提取外网链接</li><br>
+<li>✅ 统一日志管理</li><br>
+<li>✅ 一键清理所有进程</li><br>
+<br>
+---<br>
+<br>
+<h2>📊 当前状态</h2><br>
+<br>
+<strong>运行中的项目：</strong> 1 个<br>
+<li>小云记账报税落地页（端口 5173）</li><br>
+<br>
+<strong>可用端口：</strong> 3000-3003, 5174+<br>
+<br>
+<strong>待办事项：</strong><br>
+<li>[ ] 创建《项目发布检查清单》</li><br>
+<li>[ ] 创建《内网穿透最佳实践》</li><br>
+<li>[ ] 创建《Tailwind CSS 常用类名速查表》</li><br>
+<li>[ ] 创建项目模板（包含正确配置）</li></ul><br>
+<br>
+---<br>
+<br>
+<h2>🎯 下一步计划</h2><br>
+<br>
+<h3>本周完成</h3><br>
+<br>
+1. 完善复盘文档模板<br>
+2. 创建常用配置模板<br>
+3. 测试项目管理脚本所有功能<br>
+4. 编写使用示例<br>
+<br>
+<h3>长期改进</h3><br>
+<br>
+1. 建立项目模板仓库<br>
+2. 使用命名隧道管理重要项目<br>
+3. 创建项目仪表盘（Web 界面）<br>
+4. 自动化项目状态追踪<br>
+<br>
+---<br>
+<br>
+<strong>最后更新：</strong> 2026-03-16 10:57  <br>
+<strong>下次回顾：</strong> 每周五检查更新<br>
+
+        </div>
+    </div>
+</body>
+</html>

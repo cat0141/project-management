@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理使用指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', '思源黑体', 'Microsoft YaHei', system-ui, sans-serif;
+            line-height: 1.8;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 32px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h2 {
+            font-size: 24px;
+            color: #2d3748;
+            margin: 30px 0 15px;
+        }
+        h3 {
+            font-size: 20px;
+            color: #4a5568;
+            margin: 25px 0 12px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        code {
+            background: #f7fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #e53e3e;
+        }
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin: 20px 0;
+            color: #4a5568;
+            font-style: italic;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+            text-decoration: none;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-link">← 返回</a>
+        <div class="content">
+            <h1>项目管理使用指南</h1><br>
+<br>
+<strong>最后更新：</strong> 2026-03-16 11:47<br>
+<br>
+---<br>
+<br>
+<h2>📋 如何添加新项目</h2><br>
+<br>
+<h3>方法 1：直接编辑 projects.json（推荐）⭐</h3><br>
+<br>
+<strong>文件位置：</strong> <code>/root/.openclaw/workspace/工作复盘/projects.json</code><br>
+<br>
+<strong>步骤：</strong><br>
+<br>
+1. <strong>打开文件</strong><br>
+   <pre><code class="language-bash">   cd /root/.openclaw/workspace/工作复盘<br>
+   vim projects.json<br>
+   </code></pre><br>
+<br>
+2. <strong>添加新项目</strong><br>
+   <br>
+   在 JSON 数组中添加新对象：<br>
+   <pre><code class="language-json">   {<br>
+     "id": 4,<br>
+     "name": "你的项目名称",<br>
+     "description": "项目描述",<br>
+     "category": "项目分类",<br>
+     "status": "running",<br>
+     "port": 3000,<br>
+     "url": "https://xxx.trycloudflare.com",<br>
+     "localUrl": "http://localhost:3000",<br>
+     "path": "/root/.openclaw/workspace/项目路径",<br>
+     "createdAt": "2026-03-16T12:00:00+08:00",<br>
+     "tags": ["标签 1", "标签 2"]<br>
+   }<br>
+   </code></pre><br>
+<br>
+3. <strong>保存并刷新平台</strong><br>
+<ul><li>保存文件</li><br>
+<li>刷新项目发布平台页面</li><br>
+<li>新项目立即显示</li><br>
+<br>
+---<br>
+<br>
+<h3>方法 2：使用扫描脚本自动生成</h3><br>
+<br>
+<strong>命令：</strong><br>
+<pre><code class="language-bash">cd /root/.openclaw/workspace/工作复盘<br>
+node scan-projects.js<br>
+</code></pre><br>
+<br>
+<strong>功能：</strong><br>
+<li>✅ 自动检查所有项目状态</li><br>
+<li>✅ 自动检测端口占用情况</li><br>
+<li>✅ 生成 projects.json</li><br>
+<br>
+<strong>适用场景：</strong><br>
+<li>批量更新项目状态</li><br>
+<li>定期检查项目运行情况</li><br>
+<br>
+---<br>
+<br>
+<h3>方法 3：告诉小王添加（最简单）🎯</h3><br>
+<br>
+<strong>直接说：</strong><br>
+<pre><code class="language-">"小王，添加一个新项目：XXX"<br>
+</code></pre><br>
+<br>
+<strong>需要提供：</strong><br>
+<li>项目名称</li><br>
+<li>项目路径</li><br>
+<li>端口号</li><br>
+<li>项目描述（可选）</li><br>
+<br>
+<strong>我会：</strong><br>
+1. 启动项目（如果需要）<br>
+2. 启动内网穿透<br>
+3. 更新 projects.json<br>
+4. 平台自动显示<br>
+<br>
+---<br>
+<br>
+<h2>📊 projects.json 字段说明</h2><br>
+<br>
+| 字段 | 类型 | 必填 | 说明 |<br>
+|------|------|------|------|<br>
+| <code>id</code> | number | ✅ | 项目唯一 ID（递增） |<br>
+| <code>name</code> | string | ✅ | 项目名称 |<br>
+| <code>description</code> | string | ✅ | 项目描述 |<br>
+| <code>category</code> | string | ✅ | 项目分类 |<br>
+| <code>status</code> | string | ✅ | <code>running</code> 或 <code>stopped</code> |<br>
+| <code>port</code> | number | ✅ | 本地端口 |<br>
+| <code>url</code> | string | ⚠️ | 外网链接（运行时） |<br>
+| <code>localUrl</code> | string | ✅ | 本地链接 |<br>
+| <code>path</code> | string | ✅ | 项目路径 |<br>
+| <code>createdAt</code> | string | ✅ | 创建时间（ISO 格式） |<br>
+| <code>tags</code> | array | ⚠️ | 技术栈标签 |<br>
+| <code>pages</code> | array | ⚠️ | 多页面项目（可选） |<br>
+| <code>features</code> | array | ⚠️ | 核心功能列表（可选） |<br>
+<br>
+---<br>
+<br>
+<h2>🔧 常用命令</h2><br>
+<br>
+<h3>查看当前项目</h3><br>
+<pre><code class="language-bash">cd /root/.openclaw/workspace/工作复盘<br>
+./project-manager.sh list<br>
+</code></pre><br>
+<br>
+<h3>启动项目</h3><br>
+<pre><code class="language-bash">./project-manager.sh start /path/to/project 3000<br>
+</code></pre><br>
+<br>
+<h3>停止项目</h3><br>
+<pre><code class="language-bash">./project-manager.sh stop 3000<br>
+</code></pre><br>
+<br>
+<h3>扫描项目状态</h3><br>
+<pre><code class="language-bash">node scan-projects.js<br>
+</code></pre><br>
+<br>
+<h3>查看项目文件</h3><br>
+<pre><code class="language-bash">cat projects.json<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>📁 文件结构</h2><br>
+<br>
+<pre><code class="language-">工作复盘/<br>
+├── index.html              # 项目发布平台页面<br>
+├── projects.json           # 项目数据（手动编辑这个）<br>
+├── scan-projects.js        # 自动扫描脚本<br>
+├── project-manager.sh      # 项目管理脚本<br>
+├── 项目状态.md             # 项目状态文档<br>
+└── README.md               # 使用说明<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>💡 最佳实践</h2><br>
+<br>
+<h3>1. 及时更新</h3><br>
+<li>✅ 启动项目后立即更新 <code>projects.json</code></li><br>
+<li>✅ 停止项目后更新状态为 <code>stopped</code></li><br>
+<li>✅ 定期运行 <code>node scan-projects.js</code> 检查状态</li><br>
+<br>
+<h3>2. 分类清晰</h3><br>
+<li>✅ 使用统一的分类名称</li><br>
+<li>✅ 例如："淘宝 AI 大赛"、"云帐房超级 AI 项目"、"基础设施"</li><br>
+<br>
+<h3>3. 描述详细</h3><br>
+<li>✅ 描述项目用途</li><br>
+<li>✅ 列出核心功能</li><br>
+<li>✅ 添加技术栈标签</li><br>
+<br>
+<h3>4. 多页面项目</h3><br>
+<br>
+对于有多个页面的项目，使用 <code>pages</code> 字段：<br>
+<br>
+<pre><code class="language-json">{<br>
+  "name": "淘宝 AI 大赛 - 云帐房 AI 原型",<br>
+  "pages": [<br>
+    {"name": "导航首页", "url": "/index.html"},<br>
+    {"name": "01-首页功能", "url": "/01-home-chat.html"},<br>
+    {"name": "02-营销活动", "url": "/02-activity-chat.html"}<br>
+  ]<br>
+}<br>
+</code></pre><br>
+<br>
+---<br>
+<br>
+<h2>🎯 快速示例</h2><br>
+<br>
+<h3>示例：添加一个新的 React 项目</h3><br>
+<br>
+<strong>1. 编辑 projects.json：</strong><br>
+<pre><code class="language-json">{<br>
+  "id": 4,<br>
+  "name": "电商数据看板",<br>
+  "description": "实时电商数据可视化看板",<br>
+  "category": "数据可视化",<br>
+  "status": "running",<br>
+  "port": 3001,<br>
+  "url": "https://ecommerce-dashboard.trycloudflare.com",<br>
+  "localUrl": "http://localhost:3001",<br>
+  "path": "/root/.openclaw/workspace/电商数据看板",<br>
+  "createdAt": "2026-03-16T12:00:00+08:00",<br>
+  "tags": ["React", "ECharts", "数据看板"]<br>
+}<br>
+</code></pre><br>
+<br>
+<strong>2. 保存文件</strong><br>
+<br>
+<strong>3. 刷新平台</strong><br>
+<br>
+完成！✅<br>
+<br>
+---<br>
+<br>
+<h2>⚠️ 注意事项</h2><br>
+<br>
+1. <strong>JSON 格式</strong><br>
+<li>确保 JSON 格式正确</li><br>
+<li>使用双引号 <code>"</code></li><br>
+<li>最后一个对象后不要有逗号</li><br>
+<br>
+2. <strong>端口不冲突</strong><br>
+<li>每个项目使用不同端口</li><br>
+<li>启动前检查端口是否被占用</li><br>
+<br>
+3. <strong>路径正确</strong><br>
+<li>确保 <code>path</code> 字段指向正确的项目目录</li><br>
+<li>使用绝对路径</li><br>
+<br>
+4. <strong>及时更新</strong><br>
+<li>项目状态变化时立即更新</li><br>
+<li>保持平台信息准确</li><br>
+<br>
+---<br>
+<br>
+<h2>📞 需要帮助？</h2><br>
+<br>
+<strong>遇到问题时：</strong><br>
+<br>
+1. <strong>JSON 格式错误？</strong><br>
+<li>使用 JSON 验证工具检查格式</li><br>
+<li>或者告诉小王帮你修复</li><br>
+<br>
+2. <strong>项目启动失败？</strong><br>
+<li>检查端口是否被占用</li><br>
+<li>查看项目日志</li><br>
+<br>
+3. <strong>平台不显示？</strong><br>
+<li>刷新浏览器</li><br>
+<li>检查 projects.json 是否保存成功</li><br>
+<br>
+4. <strong>直接找小王！</strong><br>
+<li>"小王，帮我添加一个项目"</li><br>
+<li>"小王，projects.json 格式错了"</li><br>
+<li>"小王，项目启动不了"</li></ul><br>
+<br>
+---<br>
+<br>
+<strong>维护者：</strong> 小王  <br>
+<strong>最后更新：</strong> 2026-03-16 11:47<br>
+
+        </div>
+    </div>
+</body>
+</html>

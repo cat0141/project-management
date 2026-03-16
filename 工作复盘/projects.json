@@ -1,0 +1,81 @@
+[
+  {
+    "id": 1,
+    "name": "小云记账报税落地页",
+    "description": "云帐房超级 AI 项目 - 智能财税自动化产品营销页面",
+    "category": "云帐房超级 AI 项目",
+    "status": "running",
+    "port": 5173,
+    "url": "https://emerging-tire-outputs-interior.trycloudflare.com",
+    "localUrl": "http://localhost:5173",
+    "path": "/root/.openclaw/workspace/淘宝 AI 大赛/小云记账报税 - 落地页/site",
+    "docsPath": "/root/.openclaw/workspace/淘宝 AI 大赛/",
+    "createdAt": "2026-03-16T10:30:00+08:00",
+    "startedAt": "2026-03-16T11:14:00+08:00",
+    "lastFixedAt": "2026-03-16T11:14:00+08:00",
+    "tags": ["React", "Vite", "Tailwind", "营销页面"],
+    "docs": [
+      {"name": "设计文档", "path": "/root/.openclaw/workspace/淘宝 AI 大赛/小云记账报税 - 落地页设计分析.md"},
+      {"name": "项目 README", "path": "/root/.openclaw/workspace/淘宝 AI 大赛/小云记账报税 - 落地页/site/README.md"},
+      {"name": "发布问题复盘", "path": "/root/.openclaw/workspace/工作复盘/2026-03-16_小云记账报税落地页发布问题复盘.md"}
+    ],
+    "notes": "2026-03-16 11:08 发现 502 错误 → 11:14 修复：Vite 端口冲突，强制使用 5173 端口"
+  },
+  {
+    "id": 2,
+    "name": "项目发布平台",
+    "description": "统一管理所有项目的平台页面，新项目自动显示在最上面",
+    "category": "基础设施",
+    "status": "running",
+    "port": 8080,
+    "url": "https://bumper-twice-vocals-romance.trycloudflare.com",
+    "localUrl": "http://localhost:8080",
+    "path": "/root/.openclaw/workspace/工作复盘",
+    "docsPath": "/root/.openclaw/workspace/工作复盘",
+    "createdAt": "2026-03-16T11:00:00+08:00",
+    "startedAt": "2026-03-16T11:18:00+08:00",
+    "tags": ["HTML", "项目管理", "平台"],
+    "docs": [
+      {"name": "使用指南", "path": "/root/.openclaw/workspace/工作复盘/项目管理使用指南.md"},
+      {"name": "README", "path": "/root/.openclaw/workspace/工作复盘/README.md"},
+      {"name": "项目状态", "path": "/root/.openclaw/workspace/工作复盘/项目状态.md"}
+    ]
+  },
+  {
+    "id": 3,
+    "name": "淘宝 AI 大赛 - 云帐房 AI 原型",
+    "description": "淘宝 AI 大赛参赛作品 - 云帐房超级 AI 原型设计（5 个核心功能页面）",
+    "category": "淘宝 AI 大赛",
+    "status": "running",
+    "port": 9000,
+    "url": "https://lean-prototype-artwork-islands.trycloudflare.com",
+    "localUrl": "http://localhost:9000",
+    "path": "/root/.openclaw/workspace/店小秘演示系统/原型设计稿",
+    "docsPath": "/root/.openclaw/workspace/店小秘演示系统",
+    "createdAt": "2026-03-15T17:00:00+08:00",
+    "startedAt": "2026-03-16T11:26:00+08:00",
+    "tags": ["HTML", "原型设计", "AI 对话", "淘宝 AI 大赛"],
+    "pages": [
+      {"name": "导航首页", "url": "/index.html"},
+      {"name": "01-首页功能", "url": "/01-home-chat.html"},
+      {"name": "02-营销活动", "url": "/02-activity-chat.html"},
+      {"name": "03-财务发票", "url": "/03-invoice-chat.html"},
+      {"name": "04-商品管理", "url": "/04-product-chat.html"},
+      {"name": "05-广告投放", "url": "/05-ads-chat.html"}
+    ],
+    "docs": [
+      {"name": "项目说明", "path": "/root/.openclaw/workspace/店小秘演示系统/README.md"},
+      {"name": "页面效果展示", "path": "/root/.openclaw/workspace/店小秘演示系统/页面效果展示.md"},
+      {"name": "手机查看说明", "path": "/root/.openclaw/workspace/店小秘演示系统/手机查看说明.md"},
+      {"name": "产品文档", "path": "/root/.openclaw/workspace/店小秘演示系统/产品文档"},
+      {"name": "业务流程图", "path": "/root/.openclaw/workspace/店小秘演示系统/业务流程图"}
+    ],
+    "features": [
+      "AI 主动查询并展示活动详情",
+      "订单智能合并开票",
+      "商品自动调价建议",
+      "广告效果分析与优化",
+      "完整的对话式交互"
+    ]
+  }
+]
