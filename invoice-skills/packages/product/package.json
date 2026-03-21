@@ -1,0 +1,18 @@
+{
+  "name": "@invoice-skill/product",
+  "version": "1.0.0",
+  "description": "商品编码匹配 Skill - 根据商品名称匹配税收分类编码",
+  "main": "src/product-match-skill.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@invoice-skill/base": "^1.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  },
+  "keywords": ["skill", "invoice", "product", "tax-code"],
+  "author": "小王 AI 助理",
+  "license": "MIT"
+}
