@@ -1,0 +1,18 @@
+{
+  "name": "@invoice-skill/limit",
+  "version": "1.0.0",
+  "description": "限额检查 Skill - 检查开票金额是否超过单张发票限额",
+  "main": "src/check-limit-skill.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@invoice-skill/base": "^1.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  },
+  "keywords": ["skill", "invoice", "limit", "check"],
+  "author": "小王 AI 助理",
+  "license": "MIT"
+}
