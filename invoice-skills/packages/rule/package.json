@@ -1,0 +1,20 @@
+{
+  "name": "@invoice-skill/rule",
+  "version": "1.0.0",
+  "description": "开票规则 Skill - 返回开票所需的必填字段和可选字段",
+  "main": "src/invoice-rule-skill.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@invoice-skill/base": "^1.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  },
+  "trigger": ["/invoice-rule", "/开票规则", "/开票字段"],
+  "category": ["财税", "开票", "规则"],
+  "keywords": ["skill", "invoice", "rule"],
+  "author": "开发小王",
+  "license": "MIT"
+}

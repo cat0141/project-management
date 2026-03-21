@@ -1,0 +1,18 @@
+{
+  "name": "@invoice-skill/buyer",
+  "version": "1.0.0",
+  "description": "购买方补全 Skill - 根据购买方名称查询完整信息",
+  "main": "src/buyer-complete-skill.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@invoice-skill/base": "^1.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  },
+  "keywords": ["skill", "invoice", "buyer", "customer"],
+  "author": "小王 AI 助理",
+  "license": "MIT"
+}
